@@ -1,0 +1,3217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mysure Palace Helper Guide</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --rm-maroon: #4A0404;
+      --rm-maroon-deep: #2B0202;
+      --rm-gold: #D4AF37;
+      --rm-gold-dark: #9D7918;
+      --rm-champagne: #F3E5AB;
+      --rm-ivory: #FAF6F0;
+      --rm-parchment: #F1E8D8;
+      --rm-obsidian: #1A1A1A;
+    }
+    body {
+      background-color: var(--rm-ivory);
+      color: var(--rm-obsidian);
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(212,175,55,0.11) 0%, transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(74,4,4,0.06) 0%, transparent 42%);
+      min-height: 100vh;
+    }
+    .font-royal { font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif; }
+    .royal-gradient { background: linear-gradient(135deg, #2B0202 0%, #4A0404 48%, #680B0B 100%); }
+    .gold-gradient { background: linear-gradient(135deg, #A6831F 0%, #D4AF37 52%, #F3E5AB 100%); }
+    .royal-shadow { box-shadow: 0 14px 36px -12px rgba(74,4,4,0.32), 0 4px 12px -4px rgba(212,175,55,0.22); }
+    .card-royal {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(212,175,55,0.38);
+      box-shadow: 0 6px 20px -8px rgba(26,26,26,0.10);
+    }
+    .pattern-lattice {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 5 L35 21 L51 28 L35 35 L28 51 L21 35 L5 28 L21 21 Z' fill='none' stroke='%23D4AF37' stroke-opacity='0.11' stroke-width='0.9'/%3E%3Ccircle cx='28' cy='28' r='2.2' fill='%23D4AF37' fill-opacity='0.08'/%3E%3C/svg%3E");
+    }
+    .scallop-bar {
+      height: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cpath d='M0 10 Q9 1 18 10 Q27 1 36 10' fill='none' stroke='%23D4AF37' stroke-opacity='0.6' stroke-width='1.1'/%3E%3Ccircle cx='18' cy='9.5' r='1.2' fill='%23D4AF37' fill-opacity='0.75'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: center;
+    }
+    @keyframes wave { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(1); } }
+    .wave-bar { animation: wave 0.85s ease-in-out infinite; transform-origin: bottom; }
+    @keyframes pulseGold { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,175,55,0.6); } 70% { box-shadow: 0 0 0 13px rgba(212,175,55,0); } }
+    .pulse-gold { animation: pulseGold 2s infinite; }
+    @keyframes gpsPulse { 0% { r: 7; opacity: 0.9; } 100% { r: 22; opacity: 0; } }
+    .gps-ring { animation: gpsPulse 1.8s ease-out infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -30; } }
+    .route-dash { stroke-dasharray: 8 7; animation: dashFlow 1.2s linear infinite; }
+    @keyframes fadeUp { from { opacity: 0.92; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp 0.2s ease-out both; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased m-0 p-0">
+  <div id="root"></div>
+  <div id="overlay-root"></div>
+  <div id="toast-root"></div>
+
+<script>
+// Toggle initial screen/tab via URL hash (#home, #explorer, #map, #events, #pricing, #rules)
+const HASH_TAB = (window.location.hash || '').replace('#', '').toLowerCase();
+const VALID_HASH_TABS = ['home', 'explorer', 'map', 'events', 'pricing', 'rules'];
+const INITIAL_SCREEN = VALID_HASH_TABS.includes(HASH_TAB) ? 'app' : 'login';
+const INITIAL_TAB = VALID_HASH_TABS.includes(HASH_TAB) ? HASH_TAB : 'home';
+
+const LOGO_SVG = `
+<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+  <defs>
+    <linearGradient id="mpG" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3E5AB"/><stop offset="45%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#9C7817"/>
+    </linearGradient>
+    <radialGradient id="mpM" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#6D0B0B"/><stop offset="65%" stop-color="#4A0404"/><stop offset="100%" stop-color="#280202"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#mpM)" stroke="url(#mpG)" stroke-width="2.4"/>
+  <circle cx="60" cy="60" r="50.5" stroke="url(#mpG)" stroke-width="0.9" stroke-dasharray="3 2.5" stroke-opacity="0.8"/>
+  <path d="M24 85 V56 C24 44 33 38 40 34 C46 27 53 23 60 18 C67 23 74 27 80 34 C87 38 96 44 96 56 V85" stroke="url(#mpG)" stroke-width="1.6" stroke-opacity="0.85"/>
+  <path d="M60 15 V23" stroke="url(#mpG)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M44 43 C44 32 51 25 60 23 C69 25 76 32 76 43 Z" fill="url(#mpG)"/>
+  <path d="M23 48 C23 42 26.5 39 31 38 C35.5 39 39 42 39 48 Z" fill="url(#mpG)" fill-opacity="0.84"/>
+  <path d="M81 48 C81 42 84.5 39 89 38 C93.5 39 97 42 97 48 Z" fill="url(#mpG)" fill-opacity="0.84"/>
+  <rect x="20" y="47" width="80" height="3.2" rx="1.2" fill="url(#mpG)"/>
+  <g fill="url(#mpG)">
+    <path d="M60 59 C65 59 68 63 67 69 C66 74 63 78 60 81 C57 78 54 74 53 69 C52 63 55 59 60 59 Z"/>
+    <path d="M52 66 C45 64 36 65 30 70 C36 70 40 69 44 69 C39 72 34 74 31 77 C37 76 43 74 48 72 Z"/>
+    <path d="M68 66 C75 64 84 65 90 70 C84 70 80 69 76 69 C81 72 86 74 89 77 C83 76 77 74 72 72 Z"/>
+    <path d="M56 79 L60 88 L64 79 L60 82 Z"/>
+  </g>
+  <circle cx="60" cy="68" r="2.2" fill="#4A0404"/>
+  <path d="M22 90 H98" stroke="url(#mpG)" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+
+const LANGS = [
+  { code:'en', native:'English', label:'English', locale:'en-IN' },
+  { code:'kn', native:'ಕನ್ನಡ', label:'Kannada', locale:'kn-IN' },
+  { code:'te', native:'తెలుగు', label:'Telugu', locale:'te-IN' },
+  { code:'ml', native:'മലയാളം', label:'Malayalam', locale:'ml-IN' },
+  { code:'hi', native:'हिंदी', label:'Hindi', locale:'hi-IN' },
+  { code:'ta', native:'தமிழ்', label:'Tamil', locale:'ta-IN' },
+  { code:'fr', native:'Français', label:'French', locale:'fr-FR' },
+  { code:'de', native:'Deutsch', label:'German', locale:'de-DE' },
+  { code:'es', native:'Español', label:'Spanish', locale:'es-ES' },
+];
+
+const COPY = {
+  en: {
+    eyebrow:'First-Time Entry · Mysuru Palace',
+    loginTitle:'Welcome to Mysure Palace Helper Guide',
+    loginSub:'Sign in and select your preferred language to personalize your audio tours, live Google Map, and official palace updates.',
+    nameLabel:'Full Name', namePh:'e.g. Arjun Rao',
+    emailLabel:'Email or Mobile (Optional)', emailPh:'you@example.com',
+    langLabel:'Choose Your Preferred Language',
+    enterBtn:'Enter Palace Home', guestBtn:'Continue as Guest',
+    err:'Please enter your name or continue as Guest.',
+    app:'Mysure Palace Helper Guide', sub:'Mysuru Palace Digital Companion',
+    tagline:'Step Into Royal Heritage — Your Live Palace Companion.',
+    greeting: n => `Namaskara, ${n}!`,
+    open:'Palace Open', closed:'Palace Closed',
+    heroBody:'Explore iconic Indo-Saracenic halls, listen to multilingual royal histories, use live campus & Google Maps wayfinding, check illumination countdowns, and ask our voice AI concierge.',
+    ctaAudio:'Start Audio Tour', ctaMap:'Open Live Map', ctaShows:'Check Lighting Timings',
+    guideTitle:'How to Use This App',
+    steps:[
+      ['01','Choose Your Language','Switch menus, stories, voice mic & narration across 9 languages.','Switch Language'],
+      ['02','Follow Live Map','Locate gates, shoe stand, restrooms & courtyard walking paths.','Open Map'],
+      ['03','Listen & Explore','Tap any palace hall to read its history or play audio narration.','Start Listening'],
+      ['04','Plan Budget & Shows','Calculate INR ticket costs & track Illumination countdowns.','Plan Visit'],
+    ],
+    nav:{ home:'Home', explorer:'Explore', map:'Map', events:'Shows', pricing:'Tickets', rules:'Rules' },
+    chips:['Navigate to Exit','Lighting Show Time','Ticket Prices','Palace Rules','Story of Golden Howdah'],
+    aiWelcome:'Namaskara! Ask me about royal history, tickets, illumination times, rules, or say "take me to the shoe stand" and I will navigate there automatically.',
+    signOut:'Sign Out',
+  },
+  kn: {
+    eyebrow:'ಮೊದಲ ಪ್ರವೇಶ · ಮೈಸೂರು ಅರಮನೆ',
+    loginTitle:'ಮೈಸೂರು ಅರಮನೆ ಸಹಾಯಕ ಮಾರ್ಗದರ್ಶಿಗೆ ಸ್ವಾಗತ',
+    loginSub:'ಆಡಿಯೋ ಪ್ರವಾಸ, ಲೈವ್ Google ನಕ್ಷೆ ಮತ್ತು ಅಧಿಕೃತ ಅಪ್‌ಡೇಟ್‌ಗಳಿಗಾಗಿ ಲಾಗಿನ್ ಆಗಿ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ.',
+    nameLabel:'ಪೂರ್ಣ ಹೆಸರು', namePh:'ಉದಾ. ಅರ್ಜುನ್ ರಾವ್',
+    emailLabel:'ಇಮೇಲ್ ಅಥವಾ ಮೊಬೈಲ್ (ಐಚ್ಛಿಕ)', emailPh:'you@example.com',
+    langLabel:'ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    enterBtn:'ಅರಮನೆ ಮುಖಪುಟಕ್ಕೆ ಪ್ರವೇಶಿಸಿ', guestBtn:'ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ',
+    err:'ದಯವಿಟ್ಟು ಹೆಸರು ನಮೂದಿಸಿ ಅಥವಾ ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ.',
+    app:'ಮೈಸೂರು ಅರಮನೆ ಸಹಾಯಕ ಮಾರ್ಗದರ್ಶಿ', sub:'ಮೈಸೂರು ಅರಮನೆ ಡಿಜಿಟಲ್ ಸಂಗಾತಿ',
+    tagline:'ರಾಜ ಪರಂಪರೆಯಲ್ಲಿ ಹೆಜ್ಜೆ ಇಡಿ — ನಿಮ್ಮ ನೇರ ಅರಮನೆ ಸಂಗಾತಿ.',
+    greeting: n => `ನಮಸ್ಕಾರ, ${n}!`,
+    open:'ಅರಮನೆ ತೆರೆದಿದೆ', closed:'ಅರಮನೆ ಮುಚ್ಚಿದೆ',
+    heroBody:'ಭವ್ಯ ಸಭಾಂಗಣಗಳನ್ನು ಅನ್ವೇಷಿಸಿ, ಆಡಿಯೋ ಇತಿಹಾಸ ಕೇಳಿ, ಲೈವ್ ನಕ್ಷೆ ಬಳಸಿ ಮತ್ತು ದೀಪಾಲಂಕಾರ ಸಮಯ ನೋಡಿ.',
+    ctaAudio:'ಆಡಿಯೋ ಪ್ರವಾಸ', ctaMap:'ಲೈವ್ ನಕ್ಷೆ', ctaShows:'ದೀಪಾಲಂಕಾರ ಸಮಯ',
+    guideTitle:'ಈ ಆ್ಯಪ್ ಬಳಸುವುದು ಹೇಗೆ',
+    steps:[
+      ['01','ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ','9 ಭಾಷೆಗಳಲ್ಲಿ ಆ್ಯಪ್ ಮತ್ತು ಆಡಿಯೋ ಬದಲಿಸಿ.','ಭಾಷೆ ಬದಲಿಸಿ'],
+      ['02','ಲೈವ್ ನಕ್ಷೆ ಅನುಸರಿಸಿ','ದ್ವಾರಗಳು, ಪಾದರಕ್ಷೆ ನಿಲ್ದಾಣ ಮತ್ತು ಮಾರ್ಗ ನೋಡಿ.','ನಕ್ಷೆ ತೆರೆಯಿರಿ'],
+      ['03','ಕೇಳಿ ಮತ್ತು ಅನ್ವೇಷಿಸಿ','ಇತಿಹಾಸ ಓದಿ ಅಥವಾ ಆಡಿಯೋ ಪ್ಲೇ ಮಾಡಿ.','ಆಡಿಯೋ ಕೇಳಿ'],
+      ['04','ಬಜೆಟ್ & ಕಾರ್ಯಕ್ರಮ','₹ ಟಿಕೆಟ್ ಲೆಕ್ಕ ಹಾಕಿ ಮತ್ತು ದೀಪಾಲಂಕಾರ ನೋಡಿ.','ಯೋಜನೆ ಮಾಡಿ'],
+    ],
+    nav:{ home:'ಮುಖಪುಟ', explorer:'ಅನ್ವೇಷಣೆ', map:'ನಕ್ಷೆ', events:'ದೀಪ', pricing:'ಟಿಕೆಟ್', rules:'ನಿಯಮ' },
+    chips:['ನಿರ್ಗಮನ ದ್ವಾರ','ದೀಪಾಲಂಕಾರ ಸಮಯ','ಟಿಕೆಟ್ ದರಗಳು','ನಿಯಮಗಳು','ಚಿನ್ನದ ಅಂಬಾರಿ'],
+    aiWelcome:'ನಮಸ್ಕಾರ! ಇತಿಹಾಸ, ಟಿಕೆಟ್, ದೀಪಾಲಂಕಾರ ಅಥವಾ ಮಾರ್ಗದ ಬಗ್ಗೆ ಕನ್ನಡದಲ್ಲೇ ಕೇಳಿ!',
+    signOut:'ಲಾಗ್ ಔಟ್',
+  },
+  hi: {
+    eyebrow:'प्रथम प्रवेश · मैसूरु पैलेस',
+    loginTitle:'मैसूरु पैलेस हेल्पर गाइड में स्वागत है',
+    loginSub:'ऑडियो टूर, लाइव Google मैप और आधिकारिक अपडेट के लिए साइन इन करें और अपनी भाषा चुनें।',
+    nameLabel:'पूरा नाम', namePh:'जैसे अर्जुन राव',
+    emailLabel:'ईमेल या मोबाइल (वैकल्पिक)', emailPh:'you@example.com',
+    langLabel:'अपनी पसंदीदा भाषा चुनें',
+    enterBtn:'पैलेस होम में प्रवेश करें', guestBtn:'अतिथि के रूप में जारी रखें',
+    err:'कृपया नाम दर्ज करें या अतिथि के रूप में जारी रखें।',
+    app:'मैसूरु पैलेस हेल्पर गाइड', sub:'मैसूरु पैलेस डिजिटल साथी',
+    tagline:'शाही विरासत में कदम रखें — आपका लाइव पैलेस साथी।',
+    greeting: n => `नमस्कार, ${n}!`,
+    open:'महल खुला है', closed:'महल बंद है',
+    heroBody:'भव्य इंडो-सारासेनिक हॉल देखें, ऑडियो इतिहास सुनें, नक्शे से रास्ता खोजें और रोशनी शो का समय देखें।',
+    ctaAudio:'ऑडियो टूर', ctaMap:'लाइव मैप', ctaShows:'रोशनी का समय',
+    guideTitle:'इस ऐप का उपयोग कैसे करें',
+    steps:[
+      ['01','अपनी भाषा चुनें','9 भाषाओं में पूरा ऐप और ऑडियो बदलें।','भाषा बदलें'],
+      ['02','लाइव मैप देखें','गेट, शू स्टैंड, वॉशरूम और रास्ते खोजें।','मैप खोलें'],
+      ['03','सुनें और जानें','हॉल की कहानी पढ़ें या ऑडियो चलाएँ।','ऑडियो सुनें'],
+      ['04','बजट और शो','₹ खर्च निकालें और रोशनी शो का समय देखें।','योजना बनाएँ'],
+    ],
+    nav:{ home:'होम', explorer:'अन्वेषण', map:'मैप', events:'रोशनी', pricing:'टिकट', rules:'नियम' },
+    chips:['निकास द्वार','रोशनी शो समय','टिकट कीमत','महल नियम','स्वर्ण हौदा'],
+    aiWelcome:'नमस्कार! इतिहास, टिकट, रोशनी शो, नियम या किसी गेट/शू स्टैंड का रास्ता पूछें!',
+    signOut:'साइन आउट',
+  },
+  ta: {
+    eyebrow:'முதல் நுழைவு · மைசூர் அரண்மனை',
+    loginTitle:'மைசூர் அரண்மனை உதவி வழிகாட்டிக்கு வருக',
+    loginSub:'ஆடியோ சுற்றுலா மற்றும் நேரடி Google வரைபடத்திற்காக உள்நுழைந்து உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்.',
+    nameLabel:'முழு பெயர்', namePh:'உதா: அர்ஜுன் ராவ்',
+    emailLabel:'மின்னஞ்சல் / அலைபேசி (விருப்பம்)', emailPh:'you@example.com',
+    langLabel:'உங்கள் விருப்ப மொழியைத் தேர்ந்தெடுக்கவும்',
+    enterBtn:'முகப்புப் பக்கத்திற்குச் செல்லவும்', guestBtn:'விருந்தினராகத் தொடரவும்',
+    err:'பெயரை உள்ளிடவும் அல்லது விருந்தினராகத் தொடரவும்.',
+    app:'மைசூர் அரண்மனை உதவி வழிகாட்டி', sub:'மைசூர் அரண்மனை டிஜிட்டல் துணை',
+    tagline:'அரச பாரம்பரியத்தில் அடியெடுத்து வையுங்கள்.',
+    greeting: n => `வணக்கம், ${n}!`,
+    open:'திறந்துள்ளது', closed:'மூடப்பட்டுள்ளது',
+    heroBody:'பிரம்மாண்ட அரங்குகள், ஆடியோ வரலாறு, Google வரைபடம் மற்றும் விளக்கு அலங்கார நேரம்.',
+    ctaAudio:'ஆடியோ சுற்றுலா', ctaMap:'வரைபடம்', ctaShows:'விளக்கு நேரம்',
+    guideTitle:'பயன்படுத்துவது எப்படி',
+    steps:[
+      ['01','மொழியைத் தேர்ந்தெடு','9 மொழிகளில் மாற்றலாம்.','மொழி'],
+      ['02','வரைபடம்','வாயில்கள் & காலணி வைப்பிடம் காண்க.','வரைபடம்'],
+      ['03','கேட்டு ஆராயுங்கள்','ஆடியோ விவரிப்பை இயக்கவும்.','ஆடியோ'],
+      ['04','செலவு & நிகழ்ச்சி','₹ டிக்கெட் மற்றும் விளக்கு நேரம்.','திட்டமிடு'],
+    ],
+    nav:{ home:'முகப்பு', explorer:'ஆய்வு', map:'வரைபடம்', events:'விளக்கு', pricing:'டிக்கெட்', rules:'விதிகள்' },
+    chips:['வெளியேறும் வழி','விளக்கு நேரம்','டிக்கெட் விலை','விதிகள்','தங்க அம்பாரி'],
+    aiWelcome:'வணக்கம்! வரலாறு, டிக்கெட், விளக்கு நேரம் அல்லது வரைபட வழி கேளுங்கள்.',
+    signOut:'வெளியேறு',
+  },
+  fr: {
+    eyebrow:'Première Visite · Palais de Mysuru',
+    loginTitle:'Bienvenue sur Mysure Palace Helper Guide',
+    loginSub:'Connectez-vous et choisissez votre langue pour personnaliser votre audioguide, Google Maps et les alertes en direct.',
+    nameLabel:'Nom complet', namePh:'ex. Arjun Rao',
+    emailLabel:'E-mail ou téléphone (optionnel)', emailPh:'vous@example.com',
+    langLabel:'Choisissez votre langue préférée',
+    enterBtn:'Entrer dans le guide', guestBtn:'Continuer en tant qu’invité',
+    err:'Veuillez saisir votre nom ou continuer en tant qu’invité.',
+    app:'Mysure Palace Helper Guide', sub:'Compagnon du Palais de Mysuru',
+    tagline:'Entrez dans l’héritage royal — Votre compagnon en direct.',
+    greeting: n => `Namaskara, ${n} !`,
+    open:'Palais Ouvert', closed:'Palais Fermé',
+    heroBody:'Explorez les salles indo-sarrasines, l’audioguide multilingue, Google Maps et l’illumination nocturne.',
+    ctaAudio:'Audioguide', ctaMap:'Carte', ctaShows:'Illumination',
+    guideTitle:'Comment utiliser cette app',
+    steps:[
+      ['01','Choisir la langue','Interface, voix & narration en 9 langues.','Langue'],
+      ['02','Suivre la carte','Portes, consignes, toilettes et trajets.','Carte'],
+      ['03','Écouter & explorer','Lancez la narration audio des salles.','Écouter'],
+      ['04','Budget & spectacles','Calculez en ₹ et suivez l’illumination.','Planifier'],
+    ],
+    nav:{ home:'Accueil', explorer:'Explorer', map:'Carte', events:'Spectacles', pricing:'Billets', rules:'Règles' },
+    chips:['Aller vers la sortie','Heure illumination','Prix billets','Règles','Howdah d’or'],
+    aiWelcome:'Namaskara ! Posez vos questions historiques ou dites « consigne à chaussures ».',
+    signOut:'Déconnexion',
+  },
+  te: {
+    eyebrow:'మొదటి ప్రవేశం · మైసూరు ప్యాలెస్',
+    loginTitle:'మైసూర్ ప్యాలెస్ హెల్పర్ గైడ్‌కు స్వాగతం',
+    loginSub:'ఆడియో టూర్, లైవ్ Google మ్యాప్ మరియు అధికారిక అప్‌డేట్‌ల కోసం సైన్ ఇన్ చేసి మీ భాషను ఎంచుకోండి.',
+    nameLabel:'పూర్తి పేరు', namePh:'ఉదా. అర్జున్ రావు',
+    emailLabel:'ఇమెయిల్ లేదా మొబైల్ (ఐచ్ఛికం)', emailPh:'you@example.com',
+    langLabel:'మీకు ఇష్టమైన భాషను ఎంచుకోండి',
+    enterBtn:'ప్యాలెస్ హోమ్‌లోకి ప్రవేశించండి', guestBtn:'అతిథిగా కొనసాగండి',
+    err:'దయచేసి పేరు నమోదు చేయండి లేదా అతిథిగా కొనసాగండి.',
+    app:'మైసూర్ ప్యాలెస్ హెల్పర్ గైడ్', sub:'మైసూరు ప్యాలెస్ డిజిటల్ సహచరుడు',
+    tagline:'రాజ వారసత్వంలో అడుగుపెట్టండి — మీ ప్రత్యక్ష ప్యాలెస్ సహచరుడు.',
+    greeting: n => `నమస్కారం, ${n}!`,
+    open:'ప్యాలెస్ తెరిచి ఉంది', closed:'ప్యాలెస్ మూసి ఉంది',
+    heroBody:'భవ్య మందిరాలను చూడండి, తెలుగులో ఆడియో చరిత్ర వినండి, లైవ్ మ్యాప్‌ను వాడండి మరియు దీపాలంకరణ సమయం తెలుసుకోండి.',
+    ctaAudio:'ఆడియో టూర్', ctaMap:'లైవ్ మ్యాప్', ctaShows:'దీపాలంకరణ సమయం',
+    guideTitle:'ఈ యాప్‌ను ఎలా ఉపయోగించాలి',
+    steps:[
+      ['01','మీ భాషను ఎంచుకోండి','9 భాషలలో యాప్ మరియు ఆడియో మార్చండి.','భాష మార్చండి'],
+      ['02','లైవ్ మ్యాప్ చూడండి','గేట్లు, చెప్పుల స్టాండ్ & నడిచే మార్గాలు.','మ్యాప్ తెరవండి'],
+      ['03','వినండి & అన్వేషించండి','చరిత్ర చదవండి లేదా తెలుగులో ఆడియో వినండి.','ఆడియో వినండి'],
+      ['04','బడ్జెట్ & షోలు','₹ టికెట్ లెక్క & దీపాలంకరణ కౌంట్‌డౌన్.','ప్లాన్ చేయండి'],
+    ],
+    nav:{ home:'హోమ్', explorer:'అన్వేషణ', map:'మ్యాప్', events:'దీపాలు', pricing:'టికెట్లు', rules:'నియమాలు' },
+    chips:['నిష్క్రమణ ద్వారం','దీపాలంకరణ సమయం','టికెట్ ధరలు','నియమాలు','బంగారు అంబారీ'],
+    aiWelcome:'నమస్కారం! చరిత్ర, టికెట్లు, దీపాలంకరణ లేదా దారి గురించి తెలుగులో అడగండి!',
+    signOut:'సైన్ అవుట్',
+  },
+  ml: {
+    eyebrow:'ആദ്യ പ്രവേശനം · മൈസൂർ കൊട്ടാരം',
+    loginTitle:'മൈസൂർ പാലസ് ഹെൽപ്പർ ഗൈഡിലേക്ക് സ്വാഗതം',
+    loginSub:'ഓഡിയോ ടൂർ, ലൈവ് Google മാപ്പ്, ഔദ്യോഗിക അപ്‌ഡേറ്റുകൾ എന്നിവയ്ക്കായി സൈൻ ഇൻ ചെയ്ത് ഭാഷ തിരഞ്ഞെടുക്കുക.',
+    nameLabel:'മുഴുവൻ പേര്', namePh:'ഉദാ. അർജുൻ റാവു',
+    emailLabel:'ഇമെയിൽ അല്ലെങ്കിൽ മൊബൈൽ (ഓപ്ഷണൽ)', emailPh:'you@example.com',
+    langLabel:'ഇഷ്ടപ്പെട്ട ഭാഷ തിരഞ്ഞെടുക്കുക',
+    enterBtn:'പാലസ് ഹോമിലേക്ക് പ്രവേശിക്കുക', guestBtn:'അതിഥിയായി തുടരുക',
+    err:'ദയവായി പേര് നൽകുക അല്ലെങ്കിൽ അതിഥിയായി തുടരുക.',
+    app:'മൈസൂർ പാലസ് ഹെൽപ്പർ ഗൈഡ്', sub:'മൈസൂർ കൊട്ടാരം ഡിജിറ്റൽ സഹായി',
+    tagline:'രാജകീയ പാരമ്പര്യത്തിലേക്ക് ചുവടുവെക്കൂ.',
+    greeting: n => `നമസ്കാരം, ${n}!`,
+    open:'കൊട്ടാരം തുറന്നിരിക്കുന്നു', closed:'കൊട്ടാരം അടച്ചിരിക്കുന്നു',
+    heroBody:'ഇൻഡോ-സാർസെനിക് ഹാളുകൾ സന്ദർശിക്കൂ, മലയാളത്തിൽ ഓഡിയോ ചരിത്രം കേൾക്കൂ, ലൈവ് മാപ്പ് ഉപയോഗിക്കൂ.',
+    ctaAudio:'ഓഡിയോ ടൂർ', ctaMap:'ലൈവ് മാപ്പ്', ctaShows:'ദീപാലങ്കാരം',
+    guideTitle:'ഈ ആപ്പ് എങ്ങനെ ഉപയോഗിക്കാം',
+    steps:[
+      ['01','ഭാഷ തിരഞ്ഞെടുക്കുക','9 ഭാഷകളിൽ ആപ്പും ഓഡിയോയും മാറ്റാം.','ഭാഷ മാറ്റുക'],
+      ['02','ലൈവ് മാപ്പ്','ഗേറ്റുകൾ, ഷൂ സ്റ്റാൻഡ്, നടപ്പാതകൾ.','മാപ്പ് തുറക്കുക'],
+      ['03','കേൾക്കൂ & അറിയൂ','മലയാളത്തിൽ ഓഡിയോ കേൾക്കാം.','ഓഡിയോ കേൾക്കുക'],
+      ['04','ബജറ്റും ഷോകളും','₹ ടിക്കറ്റ് നിരക്കും ദീപാലങ്കാരവും.','പ്ലാൻ ചെയ്യുക'],
+    ],
+    nav:{ home:'ഹോം', explorer:'പര്യവേക്ഷണം', map:'മാപ്പ്', events:'വിളക്കുകൾ', pricing:'ടിക്കറ്റ്', rules:'നിയമങ്ങൾ' },
+    chips:['പുറത്തേക്കുള്ള വഴി','ദീപാലങ്കാര സമയം','ടിക്കറ്റ് നിരക്ക്','നിയമങ്ങൾ','സ്വർണ്ണ അമ്പാരി'],
+    aiWelcome:'നമസ്കാരം! ചരിത്രം, ടിക്കറ്റ്, ദീപാലങ്കാരം അല്ലെങ്കിൽ വഴി മലയാളത്തിൽ ചോദിക്കൂ!',
+    signOut:'സൈൻ ഔട്ട്',
+  },
+  de: {
+    eyebrow:'Erstbesuch · Palast von Mysuru',
+    loginTitle:'Willkommen beim Mysure Palace Helper Guide',
+    loginSub:'Melden Sie sich an und wählen Sie Ihre Sprache für Audiotouren, Live-Karten und Palast-Updates.',
+    nameLabel:'Vollständiger Name', namePh:'z. B. Arjun Rao',
+    emailLabel:'E-Mail / Mobil (optional)', emailPh:'sie@example.com',
+    langLabel:'Wählen Sie Ihre bevorzugte Sprache',
+    enterBtn:'Zum Palast-Guide', guestBtn:'Als Gast fortfahren',
+    err:'Bitte geben Sie Ihren Namen ein oder fahren Sie als Gast fort.',
+    app:'Mysure Palace Helper Guide', sub:'Digitaler Begleiter · Palast von Mysuru',
+    tagline:'Treten Sie ein in königliches Erbe — Ihr Live-Palastbegleiter.',
+    greeting: n => `Namaskara, ${n}!`,
+    open:'Palast geöffnet', closed:'Palast geschlossen',
+    heroBody:'Erkunden Sie indo-sarazenische Säle, hören Sie deutsche Audioguides, nutzen Sie Live-Karten und verfolgen Sie den Beleuchtungs-Countdown.',
+    ctaAudio:'Audiotour starten', ctaMap:'Live-Karte', ctaShows:'Beleuchtungszeiten',
+    guideTitle:'So nutzen Sie diese App',
+    steps:[
+      ['01','Sprache wählen','Alle Menüs & Audios in 9 Sprachen verfügbar.','Sprache ändern'],
+      ['02','Live-Karte folgen','Tore, Schuhabgabe, Toiletten & Fußwege.','Karte öffnen'],
+      ['03','Hören & entdecken','Tippen Sie auf einen Saal für Audiobegleitung.','Jetzt anhören'],
+      ['04','Budget & Shows','Preise in ₹ berechnen & Beleuchtung planen.','Planen'],
+    ],
+    nav:{ home:'Start', explorer:'Entdecken', map:'Karte', events:'Shows', pricing:'Tickets', rules:'Regeln' },
+    chips:['Zum Ausgang','Beleuchtungszeit','Ticketpreise','Palastregeln','Goldener Howdah'],
+    aiWelcome:'Namaskara! Fragen Sie nach Geschichte, Tickets, Beleuchtung oder sagen Sie „Schuhabgabe“.',
+    signOut:'Abmelden',
+  },
+  es: {
+    eyebrow:'Primera Visita · Palacio de Mysuru',
+    loginTitle:'Bienvenido a Mysure Palace Helper Guide',
+    loginSub:'Inicia sesión y elige tu idioma para personalizar audioguías, mapas en vivo y avisos oficiales.',
+    nameLabel:'Nombre completo', namePh:'ej. Arjun Rao',
+    emailLabel:'Correo / móvil (opcional)', emailPh:'tu@example.com',
+    langLabel:'Elige tu idioma preferido',
+    enterBtn:'Entrar a la guía', guestBtn:'Continuar como invitado',
+    err:'Introduce tu nombre o continúa como invitado.',
+    app:'Mysure Palace Helper Guide', sub:'Compañero Digital · Palacio de Mysuru',
+    tagline:'Adéntrate en la herencia real — Tu compañero en vivo.',
+    greeting: n => `¡Namaskara, ${n}!`,
+    open:'Palacio abierto', closed:'Palacio cerrado',
+    heroBody:'Recorre los salones indo-sarracenos, escucha audioguías en español, usa el mapa en vivo y consulta la cuenta atrás de la iluminación.',
+    ctaAudio:'Iniciar audioguía', ctaMap:'Mapa en vivo', ctaShows:'Horarios de luces',
+    guideTitle:'Cómo usar esta app',
+    steps:[
+      ['01','Elige tu idioma','Interfaz y audio disponibles en 9 idiomas.','Cambiar idioma'],
+      ['02','Sigue el mapa','Puertas, consigna de calzado, baños y rutas.','Abrir mapa'],
+      ['03','Escucha y explora','Toca cualquier salón para reproducir el audio.','Escuchar ahora'],
+      ['04','Presupuesto y shows','Calcula en ₹ y sigue la iluminación.','Planificar'],
+    ],
+    nav:{ home:'Inicio', explorer:'Explorar', map:'Mapa', events:'Shows', pricing:'Entradas', rules:'Normas' },
+    chips:['Ir a la salida','Hora de luces','Precio entradas','Normas','Howdah de oro'],
+    aiWelcome:'¡Namaskara! Pregunta por historia, entradas, luces o di «consigna de calzado».',
+    signOut:'Salir',
+  }
+};
+
+const HALLS = [
+  { id:'gombe_thotti', poi:'poi_gombe_thotti', era:'1912 · Ground Floor', dur:'2 min', grad:'from-[#6D1414] to-[#2B0303]',
+    title:{ en:'Gombe Thotti (Doll’s Pavilion)', kn:'ಗೊಂಬೆ ತೊಟ್ಟಿ', te:'గొంబె తొట్టి (బొమ్మల మండపం)', ml:'ഗൊംബെ തൊട്ടി (പാവകളുടെ മണ്ഡപം)', hi:'गोम्बे थोटी (गुड़िया मंडप)', ta:'கொம்பே தொட்டி', fr:'Gombe Thotti (Pavillon des Poupées)', de:'Gombe Thotti (Puppenpavillon)', es:'Gombe Thotti (Pabellón de las Muñecas)' },
+    sub:{ en:'Ceremonial Entrance Gallery', kn:'ಭವ್ಯ ಪ್ರವೇಶ ಗ್ಯಾಲರಿ', te:'రాజ బొమ్మల ప్రవేశ గ్యాలరీ', ml:'രാജകീയ പ്രവേശന ഗാലറി', hi:'शाही प्रवेश गलियारा', ta:'நுழைவு மண்டபம்', fr:'Galerie d’entrée cérémoniale', de:'Zeremonielle Eingangsgalerie', es:'Galería ceremonial de entrada' },
+    desc:{ en:'First gallery lined with 19th-century Dasara dolls, sculpted figures, and the gleaming 84-kg gilded wooden howdah.', kn:'19ನೇ ಶತಮಾನದ ದಸರಾ ಗೊಂಬೆಗಳು ಮತ್ತು 84 ಕೆಜಿ ಚಿನ್ನ ಲೇಪಿತ ಮರದ ಅಂಬಾರಿಯ ಪ್ರಥಮ ಗ್ಯಾಲರಿ.', te:'19వ శతాబ్దపు దసరా బొమ్మలు మరియు 84 కిలోల బంగారు పూత చెక్క అంబారీ గ్యాలరీ.', ml:'19-ാം നൂറ്റാണ്ടിലെ ദസറ പാവകളും 84 കിലോ സ്വർണ്ണം പൂശിയ തടി അമ്പാരിയും.', hi:'19वीं सदी की दशहरा गुड़िया और 84 किग्रा स्वर्ण-मंडित लकड़ी के हौदे की पहली गैलरी।', ta:'19ஆம் நூற்றாண்டு தசரா பொம்மைகள் மற்றும் 84 கிலோ தங்க அம்பாரி மண்டபம்.', fr:'Première galerie ornée de poupées Dasara et du howdah en bois doré (84 kg).', de:'Erste Galerie mit Dasara-Puppen und vergoldetem 84-kg-Holzhowdah.', es:'Primera galería con muñecas Dasara del siglo XIX y howdah dorado (84 kg).' },
+    script:{
+      en:'Welcome to Gombe Thotti, the enchanting Doll’s Pavilion of Amba Vilas Palace. Notice the symmetrical rows of 19th-century dolls collected for Mysuru Dasara, and the ceremonial wooden howdah clad in 84 kilograms of pure gold leaf.',
+      kn:'ಅಂಬಾವಿಲಾಸ ಅರಮನೆಯ ಗೊಂಬೆ ತೊಟ್ಟಿಗೆ ಸ್ವಾಗತ. ಮೈಸೂರು ದಸರಾ ಉತ್ಸವಕ್ಕಾಗಿ ಸಂಗ್ರಹಿಸಲಾದ 19ನೇ ಶತಮಾನದ ಗೊಂಬೆಗಳ ಸಾಲುಗಳನ್ನು ಮತ್ತು 84 ಕೆಜಿ ಶುದ್ಧ ಚಿನ್ನ ಲೇಪಿತ ಅಂಬಾರಿಯನ್ನು ಗಮನಿಸಿ.',
+      te:'అంబావిలాస్ ప్యాలెస్‌లోని గొంబె తొట్టి, అంటే బొమ్మల మండపానికి స్వాగతం. ఇది మీ రాజ యాత్రలోని మొదటి భవ్య మందిరం. మైసూరు దసరా కోసం సేకరించిన 19వ శతాబ్దపు బొమ్మలను మరియు 84 కిలోల స్వచ్ఛమైన బంగారు పూతతో ఉన్న చెక్క అంబారీని చూడండి.',
+      ml:'അംബാവിലാസ് കൊട്ടാരത്തിലെ ഗൊംബെ തൊട്ടി, അഥവാ പാവകളുടെ മണ്ഡപത്തിലേക്ക് സ്വാഗതം. മൈസൂർ ദസറയ്ക്കായി ശേഖരിച്ച 19-ാം നൂറ്റാണ്ടിലെ പാവകളും 84 കിലോ ശുദ്ധ സ്വർണ്ണം പൂശിയ തടി അമ്പാരിയും ഇവിടെ കാണാം.',
+      hi:'अंबाविलास पैलेस के गोम्बे थोटी, यानी गुड़िया मंडप में आपका स्वागत है। यहाँ मैसूरु दशहरा की पारंपरिक गुड़ियाँ और 84 किलोग्राम सोने से मढ़ा हुआ शाही हौदा सुसज्जित है।',
+      ta:'அம்பாவிலாஸ் அரண்மனையின் கொம்பே தொட்டிக்கு வரவேற்கிறோம். மைசூர் தசரா விழாவுக்கான 19ஆம் நூற்றாண்டு பொம்மைகளையும் 84 கிலோ தங்கமுலாம் பூசப்பட்ட அம்பாரியையும் காணுங்கள்.',
+      fr:'Bienvenue à Gombe Thotti, le Pavillon des Poupées. Admirez les figurines rassemblées pour Dasara et le howdah cérémonial recouvert de 84 kilos de feuilles d’or.',
+      de:'Willkommen in Gombe Thotti, dem bezaubernden Puppenpavillon des Amba-Vilas-Palastes. Bestaunen Sie die Dasara-Puppen aus dem 19. Jahrhundert und den mit 84 Kilogramm Blattgold überzogenen zeremoniellen Holzhowdah.',
+      es:'Bienvenido a Gombe Thotti, el encantador Pabellón de las Muñecas del Palacio Amba Vilas. Admira las figurillas del siglo XIX reunidas para Dasara y el howdah de madera recubierto con 84 kilos de pan de oro.'
+    }},
+  { id:'kalyana_mantapa', poi:'poi_kalyana_mantapa', era:'1912 · Octagonal Hall', dur:'3 min', grad:'from-[#80550D] to-[#321E04]',
+    title:{ en:'Kalyana Mantapa (Marriage Hall)', kn:'ಕಲ್ಯಾಣ ಮಂಟಪ', te:'కల్యాణ మండపం', ml:'കല്യാണ മണ്ഡപം', hi:'कल्याण मंडप (विवाह हॉल)', ta:'கல்யாண மண்டபம்', fr:'Kalyana Mantapa (Salle des Mariages)', de:'Kalyana Mantapa (Hochzeitssaal)', es:'Kalyana Mantapa (Salón de Bodas)' },
+    sub:{ en:'Stained-Glass Peacock Dome', kn:'ನವಿಲು ಗಾಜಿನ ಗುಮ್ಮಟ', te:'నెమలి రంగుల గాజు గోపురం', ml:'മയിൽ ഗ്ലാസ് ഡോം', hi:'मोर के रंगीन काँच वाला गुंबद', ta:'மயில் கண்ணாடி குவிமாடம்', fr:'Dôme en vitrail de paon', de:'Pfauen-Buntglaskuppel', es:'Cúpula de vitral de pavo real' },
+    desc:{ en:'Octagonal pavilion crowned by a Glasgow-crafted stained-glass peacock dome and 26 panoramic Dasara oil paintings.', kn:'ಗ್ಲಾಸ್ಗೋದಲ್ಲಿ ನಿರ್ಮಿತ ನವಿಲು ಗಾಜಿನ ಗುಮ್ಮಟ ಮತ್ತು 26 ದಸರಾ ತೈಲಚಿತ್ರಗಳನ್ನು ಹೊಂದಿರುವ ಮಂಟಪ.', te:'గ్లాస్గో నెమలి రంగుల గాజు గోపురం మరియు 26 దసరా చిత్రాలతో ఉన్న అష్టభుజాకార మందిరం.', ml:'ഗ്ലാസ്ഗോ മയിൽ ഗ്ലാസ് ഡോമും 26 ദസറ എണ്ണച്ചായ ചിത്രങ്ങളും ഉള്ള മണ്ഡപം.', hi:'ग्लासगो में बने रंगीन काँच के मोर गुंबद और 26 दशहरा तैलचित्रों वाला अष्टकोणीय हॉल।', ta:'கிளாஸ்கோ மயில் கண்ணாடி குவிமாடம் மற்றும் 26 தசரா ஓவியங்கள் கொண்ட மண்டபம்.', fr:'Pavillon octogonal coiffé d’un dôme en vitrail de Glasgow et 26 toiles du Dasara.', de:'Achteckiger Saal mit Pfauen-Buntglaskuppel aus Glasgow und 26 Ölgemälden.', es:'Pabellón octogonal con cúpula de vitral de Glasgow y 26 óleos del Dasara.' },
+    script:{
+      en:'Step into Kalyana Mantapa and look straight up at the colossal stained-glass peacock dome crafted in Glasgow, Scotland, flooding the octagonal wedding hall with sapphire, ruby, and emerald light.',
+      kn:'ಕಲ್ಯಾಣ ಮಂಟಪಕ್ಕೆ ಪ್ರವೇಶಿಸಿದ ತಕ್ಷಣ ಮೇಲ್ಮುಖವಾಗಿ ನೋಡಿ. ಸ್ಕಾಟ್ಲೆಂಡ್‌ನ ಗ್ಲಾಸ್ಗೋದಲ್ಲಿ ನಿರ್ಮಿತ ನವಿಲು ಗಾಜಿನ ಗುಮ್ಮಟವು ಅದ್ಭುತವಾಗಿ ಹೊಳೆಯುತ್ತಿದೆ. ಸುತ್ತಲಿನ ಗೋಡೆಗಳಲ್ಲಿ 26 ದಸರಾ ತೈಲಚಿತ್ರಗಳಿವೆ.',
+      te:'కల్యాణ మండపంలో అడుగుపెట్టగానే పైకి చూడండి. స్కాట్లాండ్‌లోని గ్లాస్గోలో రూపొందించిన రంగుల గాజు నెమలి గోపురం నీలం, ఎరుపు, ఆకుపచ్చ రంగులతో మెరుస్తోంది. చుట్టూ గోడలపై చారిత్రక దసరా ఊరేగింపును చూపే 26 అద్భుత తైలచిత్రాలు ఉన్నాయి.',
+      ml:'കല്യാണ മണ്ഡപത്തിൽ പ്രവേശിക്കുമ്പോൾ മുകളിലേക്ക് നോക്കൂ. സ്കോട്ട്‌ലൻഡിലെ ഗ്ലാസ്ഗോയിൽ നിർമ്മിച്ച മയിൽ ഗ്ലാസ് ഡോം നീലയും ചുവപ്പും പച്ചയും നിറങ്ങളിൽ തിളങ്ങുന്നു. ചുവരുകളിൽ ദസറ ഘോഷയാത്രയുടെ 26 ചിത്രങ്ങളുണ്ട്.',
+      hi:'कल्याण मंडप में कदम रखते ही ऊपर देखें। ग्लासगो में बना यह विशाल रंगीन काँच का गुंबद नीले, लाल और हरे मोरों की चमक से मन मोह लेता है। दीवारों पर 26 दशहरा चित्र सजे हैं।',
+      ta:'கல்யாண மண்டபத்தின் மேல் நோக்கினால் கிளாஸ்கோவில் உருவாக்கப்பட்ட மயில் வண்ணக் கண்ணாடி குவிமாடம் மிளிர்கிறது. சுவர்களில் 26 தசரா ஊர்வல ஓவியங்கள் உள்ளன.',
+      fr:'Levez les yeux au cœur de Kalyana Mantapa : l’extraordinaire coupole en vitrail fabriquée à Glasgow illumine la salle de teintes émeraude, saphir et rubis.',
+      de:'Treten Sie ein in Kalyana Mantapa und blicken Sie nach oben: Die berühmte Buntglaskuppel aus Glasgow erstrahlt in Saphir, Rubin und Smaragdgrün mit leuchtenden Pfauenmotiven. An den Wänden zeigen 26 Ölgemälde die historische Dasara-Prozession.',
+      es:'Al entrar en Kalyana Mantapa, mira hacia arriba: la célebre cúpula de vitral fabricada en Glasgow irradia tonos zafiro, rubí y esmeralda con pavos reales. En las paredes, 26 óleos retratan la procesión de Dasara.'
+    }},
+  { id:'durbar_hall', poi:'poi_durbar_hall', era:'1912 · First Floor', dur:'3 min', grad:'from-[#5B0917] to-[#260208]',
+    title:{ en:'Diwan-e-Aam (Public Durbar Hall)', kn:'ದಿವಾನ್-ಇ-ಆಮ್ (ದರ್ಬಾರ್ ಹಾಲ್)', te:'దివాన్-ఇ-ఆమ్ (దర్బార్ హాల్)', ml:'ദിവാൻ-ഇ-ആം (ദർബാർ ഹാൾ)', hi:'दीवान-ए-आम (दरबार हॉल)', ta:'திவான்-இ-ஆம் (தர்பார் ஹால்)', fr:'Diwan-e-Aam (Durbar Public)', de:'Diwan-e-Aam (Durbar-Saal)', es:'Diwan-e-Aam (Durbar Público)' },
+    sub:{ en:'Turquoise, Maroon & Gold Colonnade', kn:'ನೀಲಿ, ಮೆರೂನ್ ಮತ್ತು ಚಿನ್ನದ ಕಂಬಗಳು', te:'నీలం, మెరూన్ & బంగారు స్తంభాలు', ml:'നീല, മെറൂൺ, സ്വർണ്ണ തൂണുകൾ', hi:'फ़िरोज़ी, मैरून व सुनहरे स्तंभ', ta:'நீலம், மெரூன் & தங்கத் தூண்கள்', fr:'Colonnade turquoise et or', de:'Kolonnade in Türkis & Gold', es:'Columnata en turquesa y oro' },
+    desc:{ en:'155-foot open-fronted royal terrace overlooking the East lawn, famous for peacock pillars and Raja Ravi Varma paintings.', kn:'ಪೂರ್ವ ಉದ್ಯಾನಕ್ಕೆ ಮುಖ ಮಾಡಿದ 155 ಅಡಿ ಉದ್ದದ ಭವ್ಯ ಹಾಲ್ ಹಾಗೂ ರಾಜಾ ರವಿವರ್ಮರ ಚಿತ್ರಕಲೆಗಳು.', te:'తూర్పు లాన్ వైపు 155 అడుగుల భవ్య హాల్ మరియు రాజా రవివర్మ చిత్రాలు.', ml:'കിഴക്കൻ ലോണിന് അഭിമുഖമായ 155 അടി ഹാളും രാജാ രവിവർമ്മ ചിത്രങ്ങളും.', hi:'पूर्वी लॉन की ओर खुला 155 फुट लंबा शाही हॉल, जो शानदार स्तंभों व राजा रवि वर्मा के चित्रों के लिए प्रसिद्ध है।', ta:'கிழக்கு தோட்டத்தை நோக்கிய 155 அடி நீளமான பொது தர்பார் மண்டபம்.', fr:'Terrasse royale de 47 mètres célèbre pour ses colonnes et œuvres de Raja Ravi Varma.', de:'47 Meter breite Säulenhalle mit Werken von Raja Ravi Varma.', es:'Gran terraza real de 47 metros con obras de Raja Ravi Varma.' },
+    script:{
+      en:'Welcome to Diwan-e-Aam, the magnificent 155-foot Public Durbar Hall of the Wadiyar Maharajas, painted in deep turquoise, crimson maroon, and burnished gold.',
+      kn:'ಒಡೆಯರ್ ಮಹಾರಾಜರ ಭವ್ಯ ದಿವಾನ್-ಇ-ಆಮ್ ಸಾರ್ವಜನಿಕ ದರ್ಬಾರ್ ಹಾಲ್‌ಗೆ ಸ್ವಾಗತ. 155 ಅಡಿ ಉದ್ದದ ಈ ಹಾಲ್‌ನಲ್ಲಿ ದಸರಾ ದರ್ಬಾರ್ ಮತ್ತು ಸಂಗೀತ ಕಚೇರಿಗಳು ನಡೆಯುತ್ತಿದ್ದವು.',
+      te:'వడయార్ మహారాజుల భవ్య దివాన్-ఇ-ఆమ్ ప్రజా దర్బార్ హాల్‌కు స్వాగతం. 155 అడుగుల వెడల్పు గల ఈ మందిరంలో దసరా దర్బార్ మరియు శాస్త్రీయ సంగీత కచేరీలు జరిగేవి. నీలం, మెరూన్ మరియు బంగారు స్తంభాల అందాన్ని ఆస్వాదించండి.',
+      ml:'വൊഡയാർ മഹാരാജാക്കന്മാരുടെ ദിവാൻ-ഇ-ആം പൊതു ദർബാർ ഹാളിലേക്ക് സ്വാഗതം. 155 അടി വീതിയുള്ള ഈ മണ്ഡപത്തിൽ ദസറ ചടങ്ങുകളും സംഗീത കച്ചേരികളും നടന്നിരുന്നു.',
+      hi:'वाडियार महाराजाओं के भव्य दीवान-ए-आम दरबार हॉल में आपका स्वागत है। 155 फुट चौड़े इस हॉल में फ़िरोज़ी, मैरून और सुनहरे स्तंभों की अद्भुत सजावट है।',
+      ta:'உடையார் மகாராஜாக்களின் திவான்-இ-ஆம் பொது தர்பார் ஹாலுக்கு வரவேற்கிறோம். 155 அடி நீளமுள்ள இந்த மண்டபத்தில் தசரா விழாக்கள் நடைபெற்றன.',
+      fr:'Bienvenue dans Diwan-e-Aam, la grande salle du Durbar public aux colonnades turquoise, cramoisi et or, lieu des cérémonies royales de Dasara.',
+      de:'Willkommen in Diwan-e-Aam, dem prachtvollen 47 Meter breiten öffentlichen Durbar-Saal der Wadiyar-Maharajas, geschmückt in leuchtendem Türkis, Weinrot und Gold.',
+      es:'Bienvenido a Diwan-e-Aam, el majestuoso salón Durbar público de los maharajás Wadiyar, decorado en turquesa, granate y oro bruñido.'
+    }},
+  { id:'ambavilasa', poi:'poi_ambavilasa', era:'1912 · First Floor', dur:'3 min', grad:'from-[#104A4F] to-[#061D22]',
+    title:{ en:'Ambavilasa (Private Durbar)', kn:'ಅಂಬಾವಿಲಾಸ (ಖಾಸಗಿ ದರ್ಬಾರ್)', te:'అంబావిలాస్ (వ్యక్తిగత దర్బార్)', ml:'അംബാവിലാസ് (സ്വകാര്യ ദർബാർ)', hi:'अंबाविलास (निजी दरबार)', ta:'அம்பாவிலாஸ் (தனி தர்பார்)', fr:'Ambavilasa (Durbar Privé)', de:'Ambavilasa (Privater Durbar)', es:'Ambavilasa (Durbar Privado)' },
+    sub:{ en:'Silver Doors & Pietra Dura Floors', kn:'ಬೆಳ್ಳಿ ಬಾಗಿಲು ಮತ್ತು ರತ್ನಖಚಿತ ನೆಲಹಾಸು', te:'వెండి తలుపులు & రత్నాల నేల', ml:'വെള്ളി വാതിലുകളും രത്ന നിലവും', hi:'चाँदी के दरवाज़े व रत्न-जड़ित फ़र्श', ta:'வெள்ளி கதவுகள் & ரத்தினத் தரை', fr:'Portes d’argent et pietra dura', de:'Silbertüren & Marmorböden', es:'Puertas de plata y pietra dura' },
+    desc:{ en:'Most opulent chamber featuring embossed Dashavatara silver doors, gemstone marble floors, and Belgian stained glass.', kn:'ದಶಾವತಾರ ಕೆತ್ತನೆಯ ಬೆಳ್ಳಿ ಬಾಗಿಲು, ರತ್ನಖಚಿತ ಮಾರ್ಬಲ್ ನೆಲಹಾಸು ಮತ್ತು ಬೆಲ್ಜಿಯಂ ಗಾಜಿನ ಛಾವಣಿ.', te:'వెండి తలుపులు, రత్నాలు పొదిగిన పాలరాతి నేల మరియు బెల్జియం గాజు పైకప్పు.', ml:'വെള്ളി വാതിലുകളും രത്ന മാർബിൾ നിലവും ബെൽജിയം ഗ്ലാസ് മേൽക്കൂരയും.', hi:'चाँदी के नक्काशीदार दरवाज़े, रत्न-जड़ित संगमरमर फ़र्श और बेल्जियम रंगीन काँच की छत।', ta:'வெள்ளி கதவுகள், ரத்தின பளிங்கு தரை மற்றும் பெல்ஜிய கண்ணாடி கூரை.', fr:'Portes en argent massif repoussé, sols pietra dura et vitraux belges.', de:'Geprägte Silbertüren, Pietra-Dura-Marmor und belgisches Buntglas.', es:'Puertas de plata repujada, suelos pietra dura y vidrieras belgas.' },
+    script:{
+      en:'You are entering Ambavilasa, the jewel-box Private Durbar Hall. Admire its solid silver repoussé doors, semi-precious gemstone marble floor, and gilded cast-iron columns.',
+      kn:'ಮಹಾರಾಜರು ವಿಶೇಷ ಅತಿಥಿಗಳನ್ನು ಭೇಟಿ ಮಾಡುತ್ತಿದ್ದ ಅಂಬಾವಿಲಾಸ ಖಾಸಗಿ ದರ್ಬಾರ್‌ಗೆ ಸ್ವಾಗತ. ಬೆಳ್ಳಿ ಬಾಗಿಲುಗಳು, ರತ್ನಖಚಿತ ನೆಲಹಾಸು ಮತ್ತು ಬೆಲ್ಜಿಯಂ ಗಾಜಿನ ಛಾವಣಿಯ ಕಲೆಯನ್ನು ನೋಡಿ.',
+      te:'మహారాజు తన మంత్రులు మరియు ప్రత్యేక అతిథులను కలిసే అంబావిలాస్ వ్యక్తిగత దర్బార్‌కు స్వాగతం. ఇక్కడ ఉన్న వెండి తలుపులు, రత్నాలు పొదిగిన పాలరాతి నేల మరియు బెల్జియం గాజు పైకప్పు యొక్క అందాన్ని ఆస్వాదించండి.',
+      ml:'മഹാരാജാവ് മന്ത്രിമാരെയും വിശിഷ്ടാതിഥികളെയും കണ്ടിരുന്ന അംബാവിലാസ് സ്വകാര്യ ദർബാർ ഹാളിലേക്ക് സ്വാഗതം. വെള്ളി വാതിലുകളും രത്നങ്ങൾ പതിപ്പിച്ച നിലവും ബെൽജിയം ഗ്ലാസ് മേൽക്കൂരയും കാണുക.',
+      hi:'अंबाविलास निजी दरबार कक्ष में आपका स्वागत है। चाँदी के शानदार दरवाज़े, रत्न-जड़ित संगमरमर का फ़र्श और बेल्जियम काँच की छत की चमक निहारें।',
+      ta:'மகாராஜா அமைச்சர்களை சந்தித்த அம்பாவிலாஸ் தனி தர்பார் அறைக்கு வரவேற்கிறோம். வெள்ளி கதவுகள் மற்றும் ரத்தினம் பதித்த தரையைக் காணுங்கள்.',
+      fr:'Vous pénétrez dans Ambavilasa, le salon privé aux portes d’argent repoussé, aux sols de pierres semi-précieuses et aux vitraux belges dorés.',
+      de:'Sie betreten Ambavilasa, den privaten Audienzsaal des Maharaja. Bewundern Sie die fein geprägten Silbertüren, den mit Halbedelsteinen verzierten Marmorboden und das warme Licht der belgischen Buntglasdecke.',
+      es:'Estás entrando en Ambavilasa, el lujoso salón privado del Maharaja. Admira sus puertas de plata repujada, el suelo de mármol incrustado con gemas y la luz dorada de las vidrieras belgas.'
+    }},
+  { id:'golden_howdah', poi:'poi_golden_howdah', era:'Royal Regalia', dur:'3 min', grad:'from-[#9E7812] to-[#3B2A03]',
+    title:{ en:'Golden Howdah (Chinnada Ambari)', kn:'ಚಿನ್ನದ ಅಂಬಾರಿ ಪ್ರದರ್ಶನ', te:'బంగారు అంబారీ', ml:'സ്വർണ്ണ അമ്പാരി', hi:'स्वर्ण हौदा (चिन्नदा अम्बारी)', ta:'தங்க அம்பாரி காட்சி', fr:'Howdah d’Or (Chinnada Ambari)', de:'Goldener Howdah (Chinnada Ambari)', es:'Howdah de Oro (Chinnada Ambari)' },
+    sub:{ en:'750-kg Icon of Mysuru Dasara', kn:'750 ಕೆಜಿ ದಸರಾ ಚಿನ್ನದ ಪರಂಪರೆ', te:'750 కిలోల దసరా బంగారు వారసత్వం', ml:'750 കിലോ സ്വർണ്ണ പൈതൃകം', hi:'मैसूरु दशहरा की 750 किग्रा विरासत', ta:'மைசூர் தசராவின் 750 கிலோ பெருமை', fr:'Icône de 750 kg du Dasara', de:'750-kg-Wahrzeichen von Dasara', es:'Icono de 750 kg del Dasara' },
+    desc:{ en:'Carved wooden throne wrapped in ~80 kg pure gold sheets, carrying Goddess Chamundeshwari during Vijayadashami.', kn:'ಸುಮಾರು 80 ಕೆಜಿ ಶುದ್ಧ ಚಿನ್ನದ ತಗಡುಗಳಿಂದ ನಿರ್ಮಿತ, ವಿಜಯದಶಮಿ ಜಂಬೂ ಸವಾರಿಯ 750 ಕೆಜಿ ಅಂಬಾರಿ.', te:'80 కిలోల స్వచ్ఛమైన బంగారు రేకులతో చేసిన 750 కిలోల దసరా అంబారీ.', ml:'80 കിലോ സ്വർണ്ണം പൊതിഞ്ഞ 750 കിലോ ഭാരമുള്ള വിജയദശമി അമ്പാരി.', hi:'लगभग 80 किग्रा शुद्ध सोने से मढ़ा 750 किग्रा का शाही हौदा, जिस पर विजयादशमी में देवी चामुंडेश्वरी विराजती हैं।', ta:'சுமார் 80 கிலோ தூய தங்கத் தகடுகளால் போர்த்தப்பட்ட 750 கிலோ தங்க அம்பாரி.', fr:'Trône en bois revêtu d’environ 80 kg d’or pur portant la déesse Chamundeshwari.', de:'750-kg-Thronsessel mit ca. 80 kg reinem Gold für die Dasara-Prozession.', es:'Trono de 750 kg recubierto con ~80 kg de oro puro para Vijayadashami.' },
+    script:{
+      en:'The legendary Chinnada Ambari weighs 750 kilograms, clad in roughly 80 kilograms of pure gold sheets. Every Vijayadashami it carries Goddess Chamundeshwari along the 5-kilometer Jamboo Savari.',
+      kn:'ವಿಶ್ವವಿಖ್ಯಾತ ಚಿನ್ನದ ಅಂಬಾರಿ ಸುಮಾರು 80 ಕೆಜಿ ಶುದ್ಧ ಚಿನ್ನದಿಂದ ಅಲಂಕೃತವಾಗಿ ಒಟ್ಟು 750 ಕೆಜಿ ತೂಕವಿದೆ. ವಿಜಯದಶಮಿಯಂದು ನಾಡದೇವತೆ ಚಾಮುಂಡೇಶ್ವರಿ ಇದರಲ್ಲಿ 5 ಕಿಮೀ ಜಂಬೂ ಸವಾರಿಯಲ್ಲಿ ಸಾಗುತ್ತಾರೆ.',
+      te:'మైసూరుకు అత్యంత ప్రసిద్ధ చిహ్నం బంగారు అంబారీ. చెక్క చట్రంపై దాదాపు 80 కిలోల స్వచ్ఛమైన బంగారు రేకులను అమర్చి తయారు చేసిన ఈ అంబారీ బరువు 750 కిలోలు. ప్రతి విజయదశమి నాడు చాముండేశ్వరి దేవిని ఇందులో ఉంచి 5 కిలోమీటర్ల జంబూ సవారీ నిర్వహిస్తారు.',
+      ml:'മൈസൂരിന്റെ ഏറ്റവും വലിയ പ്രതീകമാണ് സ്വർണ്ണ അമ്പാരി. ഏകദേശം 80 കിലോ ശുദ്ധ സ്വർണ്ണത്തകിടുകൾ പൊതിഞ്ഞ ഈ അമ്പാരിക്ക് 750 കിലോ ഭാരമുണ്ട്. വിജയദശമി നാളിൽ ചാമുണ്ഡേശ്വരി ദേവിയെ ഇതിൽ ഇരുത്തി 5 കിലോമീറ്റർ ജംബൂ സവാരി നടത്തുന്നു.',
+      hi:'मैसूरु की सबसे प्रसिद्ध पहचान स्वर्ण हौदा लगभग 80 किलोग्राम शुद्ध सोने से मढ़ा है और कुल 750 किलोग्राम का है। विजयादशमी पर देवी चामुंडेश्वरी इसमें विराजती हैं।',
+      ta:'மைசூரின் புகழ்பெற்ற தங்க அம்பாரி 80 கிலோ தூய தங்கத் தகடுகளால் போர்த்தப்பட்டு 750 கிலோ எடையுள்ளது. விஜயதசமியில் சாமுண்டேஸ்வரி தேவி இதில் பவனி வருகிறார்.',
+      fr:'Le célèbre Chinnada Ambari pèse 750 kilos dont près de 80 kilos d’or pur. Lors de Vijayadashami, il porte la déesse Chamundeshwari sur cinq kilomètres.',
+      de:'Kein Symbol verkörpert Mysuru stärker als der legendäre Chinnada Ambari, der 750 Kilogramm schwere Goldhowdah mit rund 80 Kilogramm reinem Goldblech. Jedes Jahr zu Vijayadashami trägt er die Statue der Göttin Chamundeshwari fünf Kilometer weit durch die Stadt.',
+      es:'Ningún símbolo representa mejor a Mysuru que el Chinnada Ambari, el howdah de oro de 750 kilos recubierto con unos 80 kilos de oro puro. Cada Vijayadashami lleva a la diosa Chamundeshwari en una procesión de cinco kilómetros.'
+    }},
+  { id:'residential_museum', poi:'poi_residential_museum', era:'1920s · Living Wing', dur:'2 min', grad:'from-[#3B2618] to-[#1A0E08]',
+    title:{ en:'Residential Museum', kn:'ನಿವಾಸ ವಸ್ತುಸಂಗ್ರಹಾಲಯ', te:'నివాస మ్యూజియం', ml:'റെസിഡൻഷ്യൽ മ്യൂസിയം', hi:'रेजिडेंशियल म्यूज़ियम', ta:'அரச குடியிருப்பு அருங்காட்சியகம்', fr:'Musée Résidentiel Royal', de:'Königliches Wohnmuseum', es:'Museo Residencial Real' },
+    sub:{ en:'Wadiyar Costumes, Weapons & Archives', kn:'ರಾಜವಸ್ತ್ರಗಳು, ಶಸ್ತ್ರಾಸ್ತ್ರಗಳು ಮತ್ತು ಚಿತ್ರಗಳು', te:'రాజ వస్త్రాలు, ఆయుధాలు & చిత్రాలు', ml:'വസ്ത്രങ്ങൾ, ആയുധങ്ങൾ & ചിത്രങ്ങൾ', hi:'शाही वस्त्र, अस्त्र व दुर्लभ अभिलेख', ta:'ஆடைகள், ஆயுதங்கள் & புகைப்படங்கள்', fr:'Costumes, armes et archives royales', de:'Wadiyar-Gewänder, Waffen & Archiv', es:'Trajes Wadiyar, armas y archivos' },
+    desc:{ en:'Mysuru silk robes, iconic Mysore Peta turbans, ceremonial swords, silver palanquins, and rare sepia photographs.', kn:'ಮೈಸೂರು ರೇಷ್ಮೆ ವಸ್ತ್ರಗಳು, ಪೇಟಾ, ಶಸ್ತ್ರಾಸ್ತ್ರಗಳು, ಬೆಳ್ಳಿ ಪಲ್ಲಕ್ಕಿ ಮತ್ತು ಅಪರೂಪದ ಛಾಯಾಚಿತ್ರಗಳು.', te:'మైసూరు పట్టు వస్త్రాలు, పేటా తలపాగా, కత్తులు మరియు అరుదైన ఛాయాచిత్రాలు.', ml:'മൈസൂർ പട്ടുവസ്ത്രങ്ങൾ, തലപ്പാവ്, വാളുകൾ, അപൂർവ്വ ഫോട്ടോകൾ.', hi:'मैसूरु सिल्क पोशाक, पेटा पगड़ी, तलवारें, चाँदी की पालकी और दुर्लभ ऐतिहासिक तस्वीरें।', ta:'மைசூர் பட்டு ஆடைகள், தலைப்பாகை, ஆயுதங்கள் மற்றும் அரிய புகைப்படங்கள்.', fr:'Soieries de Mysuru, turbans Peta, épées cérémoniales et archives photo rares.', de:'Seidengewänder, Peta-Turbane, Schwerter und seltene Fotografien.', es:'Sedas de Mysuru, turbantes Peta, espadas y fotos de época.' },
+    script:{
+      en:'Welcome to the Residential Museum, a quiet window into the private world of the Wadiyar royal family, featuring silk attire, antique swords, and historic photographs.',
+      kn:'ಒಡೆಯರ್ ರಾಜಮನೆತನದ ಜೀವನಶೈಲಿಯನ್ನು ಪರಿಚಯಿಸುವ ನಿವಾಸ ವಸ್ತುಸಂಗ್ರಹಾಲಯಕ್ಕೆ ಸ್ವಾಗತ. ರೇಷ್ಮೆ ವಸ್ತ್ರಗಳು, ಶಸ್ತ್ರಾಸ್ತ್ರಗಳು ಮತ್ತು ಅಪರೂಪದ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಇಲ್ಲಿ ವೀಕ್ಷಿಸಿ.',
+      te:'వడయార్ రాజవంశం జీవనశైలిని పరిచయం చేసే నివాస మ్యూజియానికి స్వాగతం. మైసూరు పట్టు వస్త్రాలు, పేటా తలపాగా, పురాతన కత్తులు మరియు అరుదైన ఛాయాచిత్రాలను ఇక్కడ చూడవచ్చు.',
+      ml:'വൊഡയാർ രാജകുടുംബത്തിന്റെ ജീവിതം പരിചയപ്പെടുത്തുന്ന റെസിഡൻഷ്യൽ മ്യൂസിയത്തിലേക്ക് സ്വാഗതം. മൈസൂർ പട്ട് വസ്ത്രങ്ങളും തലപ്പാവും പഴയ ആയുധങ്ങളും ചിത്രങ്ങളും ഇവിടെ കാണാം.',
+      hi:'रेजिडेंशियल म्यूज़ियम में आपका स्वागत है। यहाँ मैसूरु रेशमी पोशाक, पेटा पगड़ी, ऐतिहासिक तलवारें और दुर्लभ तस्वीरें वाडियार राजपरिवार के युग की याद दिलाती हैं।',
+      ta:'குடியிருப்பு அருங்காட்சியகத்திற்கு வரவேற்கிறோம். மைசூர் பட்டு ஆடைகள், பேட்டா தலைப்பாகை மற்றும் பழமையான ஆயுதங்களைக் காணலாம்.',
+      fr:'Le Musée Résidentiel dévoile l’intimité des Wadiyar : soieries brodées, turbans Mysore Peta, armes anciennes et photographies d’époque.',
+      de:'Willkommen im Wohnmuseum, einem Einblick in das Privatleben der Wadiyar-Dynastie mit edler Mysuru-Seide, Peta-Turbanen, historischen Schwertern und Archivfotografien.',
+      es:'El Museo Residencial ofrece una ventana íntima a la dinastía Wadiyar, exhibiendo sedas de Mysuru, turbantes Peta, espadas antiguas y fotografías de época.'
+    }},
+  { id:'fort_temples', poi:'poi_fort_temples', era:'14th–19th C. · Grounds', dur:'3 min', grad:'from-[#8C360C] to-[#300D02]',
+    title:{ en:'Fort Temples (12 Shrines)', kn:'ಕೋಟೆ ದೇವಾಲಯಗಳು (12 ಕ್ಷೇತ್ರಗಳು)', te:'కోట ఆలయాలు (12)', ml:'കോട്ട ക്ഷേത്രങ്ങൾ (12)', hi:'किला मंदिर (12 प्राचीन देवालय)', ta:'கோட்டை கோவில்கள் (12 சந்நிதிகள்)', fr:'Temples du Fort (12 Sanctuaires)', de:'Festungstempel (12)', es:'Templos del Fuerte (12)' },
+    sub:{ en:'Ancient Dravidian Stone Sanctums', kn:'ಪ್ರಾಚೀನ ದ್ರಾವಿಡ ಕಲ್ಲಿನ ದೇವಾಲಯಗಳು', te:'ప్రాచీన ద్రవిడ ఆలయాలు', ml:'പുരാതന ദ്രാവിഡ ക്ഷേത്രങ്ങൾ', hi:'प्राचीन द्रविड़ पाषाण मंदिर', ta:'பழமையான திராவிட கோவில்கள்', fr:'Sanctuaires dravidiens anciens', de:'Alte dravidische Steintempel', es:'Antiguos templos dravídicos' },
+    desc:{ en:'Twelve sacred temples inside the palace walls led by Someshwara, Shwetha Varahaswamy, and Kodi Bhairavaswamy.', kn:'ಸೋಮೇಶ್ವರ, ಶ್ವೇತ ವರಾಹಸ್ವಾಮಿ ಮತ್ತು ಕೋಡಿ ಭೈರವಸ್ವಾಮಿ ಸೇರಿದಂತೆ 12 ಪವಿತ್ರ ದೇವಾಲಯಗಳು.', te:'సోమేశ్వర, శ్వేత వరాహస్వామితో సహా 12 ప్రాచీన ఆలయాలు.', ml:'സോമേശ്വര, ശ്വേത വരാഹസ്വാമി എന്നിവയുൾപ്പെടെ 12 ക്ഷേത്രങ്ങൾ.', hi:'सोमेश्वर, श्वेत वराहस्वामी व कोडी भैरवस्वामी सहित परिसर के भीतर स्थित 12 प्राचीन मंदिर।', ta:'சோமேஸ்வரர், ஸ்வேத வராஹசுவாமி மற்றும் கோடி பைரவசாமி உள்ளிட்ட 12 கோவில்கள்.', fr:'Douze sanctuaires sacrés dont Someshwara, Shwetha Varahaswamy et Kodi Bhairavaswamy.', de:'Zwölf alte Tempel vom 14. bis 20. Jahrhundert im Palasthof.', es:'Doce santuarios sagrados dentro del recinto del palacio.' },
+    script:{
+      en:'Scattered across the serene courtyard stand twelve ancient temples, including Someshwara and Shwetha Varahaswamy, anchoring Mysuru’s palace in living spiritual tradition.',
+      kn:'ಅರಮನೆ ಆವರಣದಲ್ಲಿ ಸೋಮೇಶ್ವರ, ಶ್ವೇತ ವರಾಹಸ್ವಾಮಿ ಮತ್ತು ಕೋಡಿ ಭೈರವಸ್ವಾಮಿ ಸೇರಿದಂತೆ 12 ಪ್ರಾಚೀನ ದೇವಾಲಯಗಳಿದ್ದು ನೂರಾರು ವರ್ಷಗಳ ಆಧ್ಯಾತ್ಮಿಕ ಪರಂಪರೆಯನ್ನು ಸಾರುತ್ತವೆ.',
+      te:'ప్యాలెస్ ప్రాంగణం నుండి బయలుదేరే ముందు చుట్టూ ఉన్న 12 ప్రాచీన కోట ఆలయాలను దర్శించండి. సోమేశ్వర, శ్వేత వరాహస్వామి మరియు కోడి భైరవస్వామి ఆలయాలు వందల ఏళ్ల ఆధ్యాత్మిక వారసత్వాన్ని చాటుతాయి.',
+      ml:'കൊട്ടാരത്തിൽ നിന്ന് മടങ്ങുന്നതിന് മുമ്പ് ചുറ്റുമുള്ള 12 പുരാതന കോട്ട ക്ഷേത്രങ്ങൾ സന്ദർശിക്കുക. സോമേശ്വര, ശ്വേത വരാഹസ്വാമി, കോടി ഭൈരവസ്വാമി ക്ഷേത്രങ്ങൾ നൂറ്റാണ്ടുകളുടെ ആത്മീയ പാരമ്പര്യം വിളിച്ചോതുന്നു.',
+      hi:'किले के शांत प्रांगण में सोमेश्वर, श्वेत वराहस्वामी और कोडी भैरवस्वामी सहित 12 प्राचीन मंदिर सदियों पुरानी आध्यात्मिक परंपरा के जीवंत प्रतीक हैं।',
+      ta:'அரண்மனை வளாகத்தில் சோமேஸ்வரர், ஸ்வேத வராஹசுவாமி மற்றும் கோடி பைரவசாமி உள்ளிட்ட 12 கோவில்கள் ஆன்மீகப் பெருமையைக் கூறுகின்றன.',
+      fr:'Dans l’enceinte paisible du palais s’élèvent douze temples anciens, dont Someshwara et Shwetha Varahaswamy, reliant royauté et tradition spirituelle.',
+      de:'Besuchen Sie vor dem Verlassen des Geländes die zwölf alten Festungstempel rund um den Palast. Die Schreine von Someshwara, Shwetha Varahaswamy und Kodi Bhairavaswamy verbinden die königliche Architektur mit lebendiger spiritueller Tradition.',
+      es:'Antes de marcharte, recorre los doce templos del fuerte que rodean el palacio. Los santuarios de Someshwara, Shwetha Varahaswamy y Kodi Bhairavaswamy unen la arquitectura real con la tradición espiritual viva.'
+    }},
+];
+
+const POIS = [
+  { id:'varaha_gate', cat:'gate', name:'Varaha Gate (South Entry)', badge:'South Gate', x:340, y:384, lat:12.30365, lng:76.65505, color:'#991B1B', sym:'↗', desc:'Main tourist entrance, parking & access to ticket counters.' },
+  { id:'jayamarthanda_gate', cat:'gate', name:'Jayamarthanda Gate (East Exit)', badge:'East Gate', x:618, y:205, lat:12.30528, lng:76.65712, color:'#991B1B', sym:'↙', desc:'Grand ceremonial exit facing East lawns — best illumination view.' },
+  { id:'balarama_gate', cat:'gate', name:'Balarama Gate (North Gate)', badge:'North Gate', x:340, y:38, lat:12.30695, lng:76.65525, color:'#991B1B', sym:'N', desc:'Historic northern Dasara procession gateway.' },
+  { id:'karikallu_gate', cat:'gate', name:'Karikallu Thotti Gate (West)', badge:'West Gate', x:66, y:208, lat:12.30522, lng:76.65315, color:'#991B1B', sym:'W', desc:'West heritage portal beside the Fort Temple lane.' },
+  { id:'poi_gombe_thotti', cat:'attraction', hallId:'gombe_thotti', name:'Gombe Thotti', badge:'Hall 1', x:340, y:248, lat:12.30504, lng:76.65522, color:'#B45309', sym:'♛', desc:'Doll’s Pavilion & ceremonial entrance.' },
+  { id:'poi_kalyana_mantapa', cat:'attraction', hallId:'kalyana_mantapa', name:'Kalyana Mantapa', badge:'Hall 2', x:292, y:194, lat:12.30538, lng:76.65502, color:'#B45309', sym:'♛', desc:'Stained-glass peacock dome wedding hall.' },
+  { id:'poi_durbar_hall', cat:'attraction', hallId:'durbar_hall', name:'Diwan-e-Aam (Durbar Hall)', badge:'Hall 3', x:405, y:205, lat:12.30521, lng:76.65558, color:'#B45309', sym:'♛', desc:'155-ft colonnaded public audience terrace.' },
+  { id:'poi_ambavilasa', cat:'attraction', hallId:'ambavilasa', name:'Ambavilasa (Private Durbar)', badge:'Hall 4', x:245, y:218, lat:12.30519, lng:76.65486, color:'#B45309', sym:'♛', desc:'Silver doors & gemstone marble floor.' },
+  { id:'poi_golden_howdah', cat:'attraction', hallId:'golden_howdah', name:'Golden Howdah Wing', badge:'Treasury', x:398, y:256, lat:12.30495, lng:76.65542, color:'#B45309', sym:'♛', desc:'750-kg Chinnada Ambari display.' },
+  { id:'poi_residential_museum', cat:'attraction', hallId:'residential_museum', name:'Residential Museum', badge:'Museum', x:340, y:142, lat:12.30558, lng:76.65518, color:'#B45309', sym:'♛', desc:'Wadiyar silk robes, swords & archives.' },
+  { id:'poi_fort_temples', cat:'attraction', hallId:'fort_temples', name:'Fort Temples (12 Shrines)', badge:'Temples', x:165, y:286, lat:12.30468, lng:76.65422, color:'#B45309', sym:'✦', desc:'Someshwara & Shwetha Varahaswamy shrines.' },
+  { id:'ticket_counter', cat:'facility', name:'Ticket Counters', badge:'Tickets', x:372, y:342, lat:12.30392, lng:76.65522, color:'#0F766E', sym:'₹', desc:'Indian, Child, Student & Foreign entry tickets.' },
+  { id:'shoe_stand', cat:'facility', name:'Mandatory Shoe Stand', badge:'Shoes', x:340, y:308, lat:12.30428, lng:76.65518, color:'#0F766E', sym:'S', desc:'Free token-based footwear deposit before entry.' },
+  { id:'cloakroom', cat:'facility', name:'Cloakroom & Camera Deposit', badge:'Cloakroom', x:276, y:308, lat:12.30432, lng:76.65485, color:'#0F766E', sym:'C', desc:'Store large bags, tripods & DSLR cameras.' },
+  { id:'restrooms', cat:'facility', name:'Visitor Restrooms', badge:'WC', x:238, y:344, lat:12.30412, lng:76.65465, color:'#0F766E', sym:'WC', desc:'Clean washrooms near South courtyard.' },
+  { id:'drinking_water', cat:'facility', name:'Drinking Water Kiosk', badge:'Water', x:425, y:304, lat:12.30458, lng:76.65545, color:'#0F766E', sym:'W', desc:'Chilled RO drinking water fountain.' },
+  { id:'wheelchair_access', cat:'facility', name:'Wheelchair Ramp & Help', badge:'Access', x:468, y:268, lat:12.30475, lng:76.65552, color:'#0F766E', sym:'♿', desc:'Barrier-free ramp & loaner wheelchairs.' },
+];
+
+const EDGES = [
+  ['varaha_gate','ticket_counter'],['ticket_counter','shoe_stand'],['ticket_counter','restrooms'],
+  ['restrooms','cloakroom'],['shoe_stand','cloakroom'],['shoe_stand','drinking_water'],
+  ['drinking_water','wheelchair_access'],['shoe_stand','poi_gombe_thotti'],
+  ['drinking_water','poi_golden_howdah'],['wheelchair_access','poi_golden_howdah'],
+  ['wheelchair_access','poi_durbar_hall'],['poi_gombe_thotti','poi_golden_howdah'],
+  ['poi_gombe_thotti','poi_ambavilasa'],['poi_gombe_thotti','poi_kalyana_mantapa'],
+  ['poi_golden_howdah','poi_durbar_hall'],['poi_kalyana_mantapa','poi_ambavilasa'],
+  ['poi_kalyana_mantapa','poi_residential_museum'],['poi_kalyana_mantapa','poi_durbar_hall'],
+  ['poi_durbar_hall','poi_residential_museum'],['poi_durbar_hall','jayamarthanda_gate'],
+  ['poi_residential_museum','balarama_gate'],['poi_residential_museum','jayamarthanda_gate'],
+  ['poi_ambavilasa','karikallu_gate'],['poi_ambavilasa','poi_fort_temples'],
+  ['cloakroom','poi_fort_temples'],['poi_fort_temples','karikallu_gate'],
+  ['drinking_water','jayamarthanda_gate'],
+];
+
+const TICKETS = [
+  { id:'adult', name:'Indian Adults', note:'Ages 13+ · Full interior entry', price:120 },
+  { id:'child', name:'Children (7–12 yrs)', note:'Under 7 years enter free', price:70 },
+  { id:'foreign', name:'Foreign Tourists', note:'Full interior entry', price:1000 },
+  { id:'student', name:'Students (Valid ID)', note:'School / college ID required', price:30 },
+  { id:'sl_adult', name:'Sound & Light Show (Adult)', note:'Mon–Sat · 7:00–7:45 PM IST', price:100, addon:true },
+  { id:'sl_child', name:'Sound & Light Show (Child)', note:'Ages 7–12 evening show', price:50, addon:true },
+];
+
+const RULES = [
+  { id:'r1', type:'do', title:'Deposit Footwear at Official Shoe Stand', desc:'Strictly no shoes inside palace halls. Keep your token safe.' },
+  { id:'r2', type:'do', title:'Dress Modestly & Comfortably', desc:'Ideal for sacred temples and warm courtyard walkways.' },
+  { id:'r3', type:'do', title:'Use Drinking Water & Sun Protection', desc:'Free RO water kiosks are marked on the Live Map.' },
+  { id:'r4', type:'do', title:'Keep Tickets & Student IDs Ready', desc:'Checked at both the outer gate and Gombe Thotti porch.' },
+  { id:'r5', type:'do', title:'Use Wheelchair Ramps', desc:'Loaner wheelchairs & barrier-free ramps near ground floor.' },
+  { id:'r6', type:'dont', title:'No Indoor Photography, Flash, or Tripods', desc:'Deposit cameras at Cloakroom. Outer courtyard photos allowed.' },
+  { id:'r7', type:'dont', title:'No Large Backpacks or Luggage Inside', desc:'Store helmets, parcels & backpacks securely at Cloakroom.' },
+  { id:'r8', type:'dont', title:'Strict No-Drone & No-Selfie-Stick Zone', desc:'Protected heritage airspace with strict penalties.' },
+  { id:'r9', type:'dont', title:'Do Not Touch Murals or Pillars', desc:'Help preserve century-old rosewood & gilded ironwork.' },
+  { id:'r10', type:'dont', title:'No Entry After 5:30 PM Daytime Closing', desc:'Allow at least 90 minutes for a relaxed interior visit.' },
+];
+
+const ALL_TABS_I18N = {
+  en: {
+    sqlSync: 'SQL Sync',
+    askAi: 'Ask Royal AI',
+    switchUser: 'Switch User',
+    exp: {
+      eyebrow: 'Audio & Text Heritage Guide',
+      title: 'Palace Explorer',
+      speed: 'Speed',
+      mp3Ready: 'Offline Native MP3 Audio Ready',
+      mp3Note: 'All 63 native MP3 audio files are bundled for all 9 languages — works offline with authentic pronunciation.',
+      play: 'Play',
+      pause: 'Pause',
+      resume: 'Resume',
+      readScript: 'Read Script',
+      hideScript: 'Hide Script',
+      locateMap: 'Locate on Map',
+      narrating: 'Narrating',
+      paused: 'Paused',
+      credits: 'Chamber photographs sourced from Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · Ground Floor',
+        kalyana_mantapa: '1912 · Octagonal Hall',
+        durbar_hall: '1912 · First Floor',
+        ambavilasa: '1912 · Private Hall',
+        golden_howdah: 'Royal Treasury',
+        residential_museum: 'Royal Museum',
+        fort_temples: '14th–19th C · Grounds',
+      },
+    },
+    map: {
+      eyebrow: 'Interactive Campus & Google Maps',
+      title: 'Live Palace Map',
+      openGmaps: 'Open Google Maps',
+      mapView: 'Map',
+      satView: 'Satellite',
+      useGps: 'My GPS',
+      gpsErr: 'GPS unavailable — using South Gate simulation',
+      mapNote: 'Interactive Google Maps loads live with directions. If offline or blocked, use Open / Walk buttons above.',
+      simOn: 'Simulating: South Gate',
+      simOff: 'Simulate South Gate GPS',
+      all: 'All',
+      gate: 'Gates',
+      attraction: 'Attractions',
+      facility: 'Facilities',
+      eastLawn: 'East Lawn',
+      illumLabel: '(Illumination)',
+      routeHere: 'Route Here',
+      walkGmaps: 'Walk in Google Maps',
+      streetView: 'Street View',
+      audioGuide: 'Audio Guide',
+      wayTitle: 'Point-to-Point Wayfinding',
+      startLabel: 'Start Point',
+      destLabel: 'Destination',
+      showRoute: 'Show Route',
+      clear: 'Clear',
+      distance: 'Distance',
+      estWalk: 'Est. Walk',
+      min: 'min',
+      walkTo: 'Walk to',
+      arriveAt: 'Arrive at',
+    },
+    ev: {
+      eyebrow: 'Live IST Schedule',
+      title: 'Events & Illumination',
+      clockLbl: 'Mysuru Time (IST)',
+      liveNow: 'LIVE NOW',
+      opens10: 'OPENS 10 AM',
+      sunHol: 'SUN & HOLIDAYS',
+      monSat: 'MON – SAT',
+      closesIn: 'Closes in',
+      opensIn: 'Opens in',
+      endsIn: 'Ends in',
+      nextIn: 'Next in',
+      startsIn: 'Starts in',
+      viewGate: 'View gate on Live Map',
+      cards: {
+        daily: { title: 'Daily Palace Hours', sched: 'Every Day · 10:00 AM – 5:30 PM IST', desc: 'Full interior access to royal halls & Residential Museum.' },
+        illum: { title: 'Palace Illumination', sched: 'Sundays & Holidays · 7:00 – 8:00 PM IST', desc: '97,000+ golden bulbs across every dome — free courtyard viewing.' },
+        sl: { title: 'Sound & Light Show', sched: 'Mon – Sat · 7:00 – 7:45 PM IST', desc: '45-min narrated history of 600 years of Wadiyar heritage.' },
+      },
+    },
+    pr: {
+      eyebrow: 'Budget Planner & SQL Trips',
+      title: 'Ticket Prices & Calculator',
+      locateBtn: 'Locate Ticket Counters',
+      addon: 'Add-on',
+      estSpend: 'Estimated Spend',
+      reset: 'Reset',
+      emptyHint: 'Tap + buttons to calculate.',
+      total: 'Total',
+      visitors: 'visitors',
+      tripPh: 'Trip label',
+      saveTrip: 'Save Trip',
+      savedTrips: 'Saved Trips',
+      addOneToast: 'Add at least 1 ticket first',
+      savedToast: 'Saved trip plan locally (SQLite syncs via npm run dev:full)',
+      defaultTrip: 'Family Palace Visit',
+    },
+    ru: {
+      eyebrow: 'Visitor Etiquette',
+      title: 'Visitor Rules',
+      shoeBtn: 'Find Shoe Stand',
+      all: 'All Rules',
+      dos: 'Do’s',
+      donts: 'Don’ts',
+      checklist: 'Checklist',
+      reviewed: 'reviewed',
+      dosTitle: 'Royal Do’s',
+      dontsTitle: 'Royal Don’ts',
+    },
+    ai: {
+      title: 'Royal AI Concierge',
+      sub: 'Offline Smart Mode · Auto-Navigation',
+      placeholder: "Ask history or 'Shoe stand'...",
+      listening: 'Listening… speak clearly',
+      stop: 'Stop',
+      opened: 'Opened',
+      langToast: 'Language changed',
+      micNeed: 'Voice input needs Chrome, Edge, or Safari',
+      stepLangToast: 'Choose your language in the top bar',
+      rExit: 'I focused the map on <strong>Jayamarthanda Gate (East Exit)</strong> — best viewpoint for evening illumination.',
+      rShoe: 'Footwear must be removed before entry. I pinned the <strong>Mandatory Shoe Stand</strong> on the map.',
+      rHowdah: 'The <strong>Golden Howdah (Chinnada Ambari)</strong> weighs ~750 kg (~80 kg pure gold) and carries Goddess Chamundeshwari during Dasara.',
+      rLight: 'Daily: 10 AM – 5:30 PM IST. Illumination (97,000+ bulbs): Sun & Holidays 7–8 PM. Sound & Light: Mon–Sat 7–7:45 PM.',
+      rTicket: 'Indian Adult ₹120 · Child (7–12) ₹70 · Foreign ₹1,000 · Student ₹30 · Sound & Light ₹100/₹50.',
+      rRule: 'Key rules: remove footwear, no indoor photography/flash/tripods, deposit bags at Cloakroom, and no drones.',
+      rDurbar: 'Opening <strong>Diwan-e-Aam (Public Durbar Hall)</strong> with its 155-ft colonnade and Raja Ravi Varma paintings.',
+      rWc: 'Visitor restrooms are located near the South courtyard lawn.',
+      rDefault: 'Completed in 1912 by Henry Irwin in Indo-Saracenic style for the Wadiyar dynasty. Try asking me to open any gate, shoe stand, hall, tickets, shows, or rules!',
+    },
+    sync: {
+      title: 'Live Official Sync & SQL Database',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'Sync Now',
+      defaultMsg: 'Connected to mysorepalace.karnataka.gov.in · SQLite schema ready.',
+    },
+    poiCat: { gate: 'Gate', attraction: 'Hall', facility: 'Facility' },
+  },
+  kn: {
+    sqlSync: 'SQL ಸಿಂಕ್',
+    askAi: 'ರಾಯಲ್ AI ಕೇಳಿ',
+    switchUser: 'ಬಳಕೆದಾರರನ್ನು ಬದಲಿಸಿ',
+    exp: {
+      eyebrow: 'ಆಡಿಯೋ ಮತ್ತು ಪಠ್ಯ ಪರಂಪರೆ ಮಾರ್ಗದರ್ಶಿ',
+      title: 'ಅರಮನೆ ಅನ್ವೇಷಣೆ',
+      speed: 'ವೇಗ',
+      mp3Ready: 'ಆಫ್‌ಲೈನ್ ಮೂಲ MP3 ಆಡಿಯೋ ಸಿದ್ಧ',
+      mp3Note: 'ಎಲ್ಲಾ 9 ಭಾಷೆಗಳಿಗೆ 63 ಮೂಲ MP3 ಆಡಿಯೋ ಫೈಲ್‌ಗಳು ಸಿದ್ಧವಾಗಿವೆ — ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆಯೂ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿ.',
+      play: 'ಪ್ಲೇ ಮಾಡಿ',
+      pause: 'ವಿರಾಮ',
+      resume: 'ಮುಂದುವರಿಸಿ',
+      readScript: 'ಲಿಪಿ ಓದಿ',
+      hideScript: 'ಲಿಪಿ ಮರೆಮಾಡಿ',
+      locateMap: 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ',
+      narrating: 'ವಿವರಿಸುತ್ತಿದೆ',
+      paused: 'ವಿರಾಮದಲ್ಲಿದೆ',
+      credits: 'ಛಾಯಾಚಿತ್ರಗಳು: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · ನೆಲ ಮಹಡಿ',
+        kalyana_mantapa: '1912 · ಅಷ್ಟಭುಜ ಮಂಟಪ',
+        durbar_hall: '1912 · ಮೊದಲ ಮಹಡಿ',
+        ambavilasa: '1912 · ಖಾಸಗಿ ದರ್ಬಾರ್',
+        golden_howdah: 'ರಾಜ ಖಜಾನೆ',
+        residential_museum: 'ರಾಜ ವಸ್ತುಸಂಗ್ರಹಾಲಯ',
+        fort_temples: '14–19ನೇ ಶತಮಾನ · ಆವರಣ',
+      },
+    },
+    map: {
+      eyebrow: 'ಸಂವಾದಾತ್ಮಕ ಆವರಣ ಮತ್ತು Google ನಕ್ಷೆ',
+      title: 'ಲೈವ್ ಅರಮನೆ ನಕ್ಷೆ',
+      openGmaps: 'Google ನಕ್ಷೆ ತೆರೆಯಿರಿ',
+      mapView: 'ನಕ್ಷೆ',
+      satView: 'ಉಪಗ್ರಹ',
+      useGps: 'ನನ್ನ GPS',
+      gpsErr: 'GPS ಲಭ್ಯವಿಲ್ಲ — ದಕ್ಷಿಣ ದ್ವಾರ ಬಳಸಲಾಗುತ್ತಿದೆ',
+      mapNote: 'Google ನಕ್ಷೆ ನೇರವಾಗಿ ಮಾರ್ಗದೊಂದಿಗೆ ತೆರೆಯುತ್ತದೆ. ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದರೆ ಮೇಲಿನ ಬಟನ್ ಬಳಸಿ.',
+      simOn: 'ಸಿಮ್ಯುಲೇಶನ್: ದಕ್ಷಿಣ ದ್ವಾರ',
+      simOff: 'ದಕ್ಷಿಣ ದ್ವಾರ GPS ಪರೀಕ್ಷಿಸಿ',
+      all: 'ಎಲ್ಲಾ',
+      gate: 'ದ್ವಾರಗಳು',
+      attraction: 'ಆಕರ್ಷಣೆಗಳು',
+      facility: 'ಸೌಲಭ್ಯಗಳು',
+      eastLawn: 'ಪೂರ್ವ ಹುಲ್ಲುಹಾಸು',
+      illumLabel: '(ದೀಪಾಲಂಕಾರ)',
+      routeHere: 'ಇಲ್ಲಿಗೆ ಮಾರ್ಗ',
+      walkGmaps: 'Google ನಕ್ಷೆಯಲ್ಲಿ ನಡೆಯಿರಿ',
+      streetView: 'ಸ್ಟ್ರೀಟ್ ವ್ಯೂ',
+      audioGuide: 'ಆಡಿಯೋ ಗೈಡ್',
+      wayTitle: 'ಒಂದು ಸ್ಥಳದಿಂದ ಮತ್ತೊಂದಕ್ಕೆ ಮಾರ್ಗ',
+      startLabel: 'ಪ್ರಾರಂಭ ಸ್ಥಳ',
+      destLabel: 'ಗಮ್ಯಸ್ಥಾನ',
+      showRoute: 'ಮಾರ್ಗ ತೋರಿಸಿ',
+      clear: 'ಅಳಿಸಿ',
+      distance: 'ದೂರ',
+      estWalk: 'ನಡಿಗೆ ಸಮಯ',
+      min: 'ನಿಮಿಷ',
+      walkTo: 'ನಡೆಯಿರಿ:',
+      arriveAt: 'ತಲುಪುವ ಸ್ಥಳ:',
+    },
+    ev: {
+      eyebrow: 'ಲೈವ್ IST ವೇಳಾಪಟ್ಟಿ',
+      title: 'ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ದೀಪಾಲಂಕಾರ',
+      clockLbl: 'ಮೈಸೂರು ಸಮಯ (IST)',
+      liveNow: 'ಈಗ ನಡೆಯುತ್ತಿದೆ',
+      opens10: 'ಬೆಳಗ್ಗೆ 10ಕ್ಕೆ ತೆರೆಯುತ್ತದೆ',
+      sunHol: 'ಭಾನುವಾರ ಮತ್ತು ರಜಾದಿನ',
+      monSat: 'ಸೋಮ – ಶನಿ',
+      closesIn: 'ಮುಚ್ಚಲು ಬಾಕಿ',
+      opensIn: 'ತೆರೆಯಲು ಬಾಕಿ',
+      endsIn: 'ಮುಗಿಯಲು ಬಾಕಿ',
+      nextIn: 'ಮುಂದಿನದು',
+      startsIn: 'ಪ್ರಾರಂಭವಾಗಲು',
+      viewGate: 'ನಕ್ಷೆಯಲ್ಲಿ ದ್ವಾರ ನೋಡಿ',
+      cards: {
+        daily: { title: 'ದೈನಂದಿನ ಅರಮನೆ ಸಮಯ', sched: 'ಪ್ರತಿದಿನ · ಬೆಳಗ್ಗೆ 10:00 – ಸಂಜೆ 5:30 IST', desc: 'ರಾಜ ಸಭಾಂಗಣಗಳು ಮತ್ತು ವಸ್ತುಸಂಗ್ರಹಾಲಯದ ಪೂರ್ಣ ಪ್ರವೇಶ.' },
+        illum: { title: 'ಅರಮನೆ ದೀಪಾಲಂಕಾರ', sched: 'ಭಾನುವಾರ ಮತ್ತು ರಜಾದಿನ · ಸಂಜೆ 7:00 – 8:00 IST', desc: '97,000+ ಬಲ್ಬ್‌ಗಳ ಚಿನ್ನದ ಬೆಳಕು — ಅಂಗಳದಿಂದ ಉಚಿತ ವೀಕ್ಷಣೆ.' },
+        sl: { title: 'ಧ್ವನಿ ಮತ್ತು ಬೆಳಕು ಪ್ರದರ್ಶನ', sched: 'ಸೋಮ – ಶನಿ · ಸಂಜೆ 7:00 – 7:45 IST', desc: '600 ವರ್ಷಗಳ ಒಡೆಯರ್ ಇತಿಹಾಸದ 45 ನಿಮಿಷಗಳ ಪ್ರದರ್ಶನ.' },
+      },
+    },
+    pr: {
+      eyebrow: 'ಬಜೆಟ್ ಯೋಜನೆ & SQL ಪ್ರವಾಸ',
+      title: 'ಟಿಕೆಟ್ ದರಗಳು ಮತ್ತು ಲೆಕ್ಕಾಚಾರ',
+      locateBtn: 'ಟಿಕೆಟ್ ಕೌಂಟರ್ ಹುಡುಕಿ',
+      addon: 'ಹೆಚ್ಚುವರಿ',
+      estSpend: 'ಅಂದಾಜು ವೆಚ್ಚ',
+      reset: 'ಮರುಹೊಂದಿಸಿ',
+      emptyHint: 'ಲೆಕ್ಕ ಹಾಕಲು + ಬಟನ್ ಒತ್ತಿ.',
+      total: 'ಒಟ್ಟು',
+      visitors: 'ಪ್ರವಾಸಿಗರು',
+      tripPh: 'ಪ್ರವಾಸದ ಹೆಸರು',
+      saveTrip: 'ಉಳಿಸಿ',
+      savedTrips: 'ಉಳಿಸಿದ ಪ್ರವಾಸಗಳು',
+      addOneToast: 'ಮೊದಲು ಕನಿಷ್ಠ 1 ಟಿಕೆಟ್ ಸೇರಿಸಿ',
+      savedToast: 'ಪ್ರವಾಸ ಯೋಜನೆ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಲಾಗಿದೆ',
+      defaultTrip: 'ಕುಟುಂಬ ಅರಮನೆ ಭೇಟಿ',
+    },
+    ru: {
+      eyebrow: 'ಪ್ರವಾಸಿ ಶಿಷ್ಟಾಚಾರ',
+      title: 'ಪ್ರವಾಸಿ ನಿಯಮಗಳು',
+      shoeBtn: 'ಪಾದರಕ್ಷೆ ನಿಲ್ದಾಣ ಹುಡುಕಿ',
+      all: 'ಎಲ್ಲಾ ನಿಯಮಗಳು',
+      dos: 'ಮಾಡಬೇಕಾದವು',
+      donts: 'ಮಾಡಬಾರದವು',
+      checklist: 'ಪರಿಶೀಲನೆ',
+      reviewed: 'ನೋಡಲಾಗಿದೆ',
+      dosTitle: 'ಮಾಡಬೇಕಾದ ರಾಜ ನಿಯಮಗಳು',
+      dontsTitle: 'ಮಾಡಬಾರದವು',
+    },
+    ai: {
+      title: 'ರಾಯಲ್ AI ಸಹಾಯಕ',
+      sub: 'ಆಫ್‌ಲೈನ್ ಸ್ಮಾರ್ಟ್ ಮೋಡ್ · ಸ್ವಯಂ ಮಾರ್ಗದರ್ಶನ',
+      placeholder: "ಇತಿಹಾಸ ಅಥವಾ 'ಪಾದರಕ್ಷೆ' ಕೇಳಿ...",
+      listening: 'ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ… ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ',
+      stop: 'ನಿಲ್ಲಿಸಿ',
+      opened: 'ತೆರೆಯಲಾಗಿದೆ',
+      langToast: 'ಭಾಷೆ ಬದಲಾಗಿದೆ',
+      micNeed: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್‌ಗೆ Chrome, Edge ಅಥವಾ Safari ಬೇಕು',
+      stepLangToast: 'ಮೇಲಿನ ಬಾರ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
+      rExit: '<strong>ಜಯಮಾರ್ತಾಂಡ ದ್ವಾರ (ಪೂರ್ವ ನಿರ್ಗಮನ)</strong> ನಕ್ಷೆಯಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ — ದೀಪಾಲಂಕಾರ ವೀಕ್ಷಣೆಗೆ ಉತ್ತಮ.',
+      rShoe: 'ಒಳಗೆ ಪ್ರವೇಶಿಸುವ ಮೊದಲು ಪಾದರಕ್ಷೆ ಬಿಡಬೇಕು. <strong>ಪಾದರಕ್ಷೆ ನಿಲ್ದಾಣ</strong>ವನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಗುರುತಿಸಲಾಗಿದೆ.',
+      rHowdah: '<strong>ಚಿನ್ನದ ಅಂಬಾರಿ</strong> ಸುಮಾರು 750 ಕೆಜಿ (~80 ಕೆಜಿ ಶುದ್ಧ ಚಿನ್ನ) ತೂಕ ಹೊಂದಿದ್ದು ದಸರಾದಲ್ಲಿ ಚಾಮುಂಡೇಶ್ವರಿ ದೇವಿಯನ್ನು ಹೊರುತ್ತದೆ.',
+      rLight: 'ದೈನಂದಿನ ಸಮಯ: 10 AM – 5:30 PM. ದೀಪಾಲಂಕಾರ: ಭಾನುವಾರ 7–8 PM. ಧ್ವನಿ ಮತ್ತು ಬೆಳಕು: ಸೋಮ–ಶನಿ 7–7:45 PM.',
+      rTicket: 'ಭಾರತೀಯ ವಯಸ್ಕರು ₹120 · ಮಕ್ಕಳು ₹70 · ವಿದೇಶಿಯರು ₹1,000 · ವಿದ್ಯಾರ್ಥಿಗಳು ₹30 · ಧ್ವನಿ ಮತ್ತು ಬೆಳಕು ₹100/₹50.',
+      rRule: 'ಮುಖ್ಯ ನಿಯಮಗಳು: ಪಾದರಕ್ಷೆ ಬಿಡಿ, ಒಳಗೆ ಫೋಟೋ/ಫ್ಲ್ಯಾಶ್ ನಿಷೇಧ, ದೊಡ್ಡ ಬ್ಯಾಗ್ ಕ್ಲೋಕ್‌ರೂಮ್‌ನಲ್ಲಿ ಇಡಿ, ಡ್ರೋನ್ ನಿಷೇಧ.',
+      rDurbar: '155 ಅಡಿ ಕಂಬಗಳ <strong>ದಿವಾನ್-ಎ-ಆಮ್ (ದರ್ಬಾರ್ ಹಾಲ್)</strong> ತೆರೆಯಲಾಗಿದೆ.',
+      rWc: 'ದಕ್ಷಿಣ ಅಂಗಳದ ಹುಲ್ಲುಹಾಸಿನ ಹತ್ತಿರ ಶೌಚಾಲಯಗಳು ಲಭ್ಯವಿವೆ.',
+      rDefault: '1912ರಲ್ಲಿ ಹೆನ್ರಿ ಇರ್ವಿನ್ ಅವರು ಇಂಡೋ-ಸಾರ್ಸೆನಿಕ್ ಶೈಲಿಯಲ್ಲಿ ನಿರ್ಮಿಸಿದರು. ದ್ವಾರ, ಟಿಕೆಟ್, ದೀಪಾಲಂಕಾರ ಅಥವಾ ನಿಯಮಗಳ ಬಗ್ಗೆ ಕೇಳಿ!',
+    },
+    sync: {
+      title: 'ಅಧಿಕೃತ ಲೈವ್ ಸಿಂಕ್ & SQL ಡೇಟಾಬೇಸ್',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'ಈಗ ಸಿಂಕ್ ಮಾಡಿ',
+      defaultMsg: 'mysorepalace.karnataka.gov.in ಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ · SQLite ಸಿದ್ಧ.',
+    },
+    poiCat: { gate: 'ದ್ವಾರ', attraction: 'ಸಭಾಂಗಣ', facility: 'ಸೌಲಭ್ಯ' },
+  },
+  te: {
+    sqlSync: 'SQL సింక్',
+    askAi: 'రాయల్ AI అడగండి',
+    switchUser: 'వినియోగదారుని మార్చండి',
+    exp: {
+      eyebrow: 'ఆడియో & టెక్స్ట్ వారసత్వ గైడ్',
+      title: 'ప్యాలెస్ అన్వేషణ',
+      speed: 'వేగం',
+      mp3Ready: 'ఆఫ్‌లైన్ అసలు MP3 ఆడియో సిద్ధం',
+      mp3Note: 'అన్ని 9 భాషలకు 63 అసలు MP3 ఆడియో ఫైళ్లు సిద్ధంగా ఉన్నాయి — ఆఫ్‌లైన్‌లోనూ స్పష్టంగా వినండి.',
+      play: 'ప్లే చేయండి',
+      pause: 'ఆపండి',
+      resume: 'కొనసాగించండి',
+      readScript: 'స్క్రిప్ట్ చదవండి',
+      hideScript: 'స్క్రిప్ట్ దాచండి',
+      locateMap: 'మ్యాప్‌లో చూడండి',
+      narrating: 'వివరిస్తోంది',
+      paused: 'ఆగి ఉంది',
+      credits: 'ఫోటోలు: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · గ్రౌండ్ ఫ్లోర్',
+        kalyana_mantapa: '1912 · అష్టభుజ మందిరం',
+        durbar_hall: '1912 · మొదటి అంతస్తు',
+        ambavilasa: '1912 · ప్రైవేట్ దర్బార్',
+        golden_howdah: 'రాజ ఖజానా',
+        residential_museum: 'రాజ మ్యూజియం',
+        fort_temples: '14–19వ శతాబ్దం · ప్రాంగణం',
+      },
+    },
+    map: {
+      eyebrow: 'ఇంటరాక్టివ్ ప్రాంగణం & Google మ్యాప్',
+      title: 'లైవ్ ప్యాలెస్ మ్యాప్',
+      openGmaps: 'Google మ్యాప్ తెరవండి',
+      mapView: 'మ్యాప్',
+      satView: 'శాటిలైట్',
+      useGps: 'నా GPS',
+      gpsErr: 'GPS అందుబాటులో లేదు — సౌత్ గేట్ వాడుతున్నాం',
+      mapNote: 'Google మ్యాప్ లైవ్ దారులతో లోడ్ అవుతుంది. ఆఫ్‌లైన్‌లో ఉంటే పై బటన్లను వాడండి.',
+      simOn: 'సిమ్యులేషన్: సౌత్ గేట్',
+      simOff: 'సౌత్ గేట్ GPS పరీక్షించండి',
+      all: 'అన్నీ',
+      gate: 'గేట్లు',
+      attraction: 'ఆకర్షణలు',
+      facility: 'సౌకర్యాలు',
+      eastLawn: 'తూర్పు లాన్',
+      illumLabel: '(దీపాలంకరణ)',
+      routeHere: 'ఇక్కడికి దారి',
+      walkGmaps: 'Google మ్యాప్‌లో నడవండి',
+      streetView: 'స్ట్రీట్ వ్యూ',
+      audioGuide: 'ఆడియో గైడ్',
+      wayTitle: 'ఒక చోటు నుండి మరో చోటుకి మార్గం',
+      startLabel: 'ప్రారంభ స్థలం',
+      destLabel: 'గమ్యస్థానం',
+      showRoute: 'మార్గం చూపించు',
+      clear: 'తొలగించు',
+      distance: 'దూరం',
+      estWalk: 'నడక సమయం',
+      min: 'నిమి',
+      walkTo: 'నడవండి:',
+      arriveAt: 'చేరే స్థలం:',
+    },
+    ev: {
+      eyebrow: 'లైవ్ IST షెడ్యూల్',
+      title: 'కార్యక్రమాలు & దీపాలంకరణ',
+      clockLbl: 'మైసూరు సమయం (IST)',
+      liveNow: 'ప్రస్తుతం లైవ్',
+      opens10: 'ఉదయం 10కి తెరుస్తారు',
+      sunHol: 'ఆదివారం & సెలవులు',
+      monSat: 'సోమ – శని',
+      closesIn: 'మూయడానికి',
+      opensIn: 'తెరవడానికి',
+      endsIn: 'ముగియడానికి',
+      nextIn: 'తదుపరి',
+      startsIn: 'ప్రారంభం',
+      viewGate: 'మ్యాప్‌లో గేట్ చూడండి',
+      cards: {
+        daily: { title: 'రోజువారీ ప్యాలెస్ సమయాలు', sched: 'ప్రతిరోజూ · ఉ 10:00 – సా 5:30 IST', desc: 'రాజ మందిరాలు మరియు మ్యూజియం పూర్తి సందర్శన.' },
+        illum: { title: 'ప్యాలెస్ దీపాలంకరణ', sched: 'ఆదివారం & సెలవులు · సా 7:00 – 8:00 IST', desc: '97,000+ బంగారు బల్బుల వెలుగు — ఉచిత వీక్షణ.' },
+        sl: { title: 'సౌండ్ & లైట్ షో', sched: 'సోమ – శని · సా 7:00 – 7:45 IST', desc: '600 ఏళ్ల వడయార్ చరిత్రపై 45 నిమిషాల ప్రదర్శన.' },
+      },
+    },
+    pr: {
+      eyebrow: 'బడ్జెట్ ప్లానర్ & SQL ట్రిప్స్',
+      title: 'టికెట్ ధరలు & కాలిక్యులేటర్',
+      locateBtn: 'టికెట్ కౌంటర్ చూడండి',
+      addon: 'యాడ్-ఆన్',
+      estSpend: 'అంచనా ఖర్చు',
+      reset: 'రీసెట్',
+      emptyHint: 'లెక్కించడానికి + బటన్ నొక్కండి.',
+      total: 'మొత్తం',
+      visitors: 'సందర్శకులు',
+      tripPh: 'ట్రిప్ పేరు',
+      saveTrip: 'సేవ్ చేయండి',
+      savedTrips: 'సేవ్ చేసిన ట్రిప్స్',
+      addOneToast: 'ముందు కనీసం 1 టికెట్ జోడించండి',
+      savedToast: 'ట్రిప్ ప్లాన్ లోకల్‌గా సేవ్ అయింది',
+      defaultTrip: 'కుటుంబ ప్యాలెస్ యాత్ర',
+    },
+    ru: {
+      eyebrow: 'సందర్శకుల మర్యాద',
+      title: 'సందర్శకుల నియమాలు',
+      shoeBtn: 'చెప్పుల స్టాండ్ కనుగొనండి',
+      all: 'అన్ని నియమాలు',
+      dos: 'చేయవలసినవి',
+      donts: 'చేయకూడనివి',
+      checklist: 'చెక్‌లిస్ట్',
+      reviewed: 'చూశారు',
+      dosTitle: 'చేయవలసినవి',
+      dontsTitle: 'చేయకూడనివి',
+    },
+    ai: {
+      title: 'రాయల్ AI సహాయకుడు',
+      sub: 'ఆఫ్‌లైన్ స్మార్ట్ మోడ్ · ఆటో-నావిగేషన్',
+      placeholder: "చరిత్ర లేదా 'చెప్పుల స్టాండ్' అడగండి...",
+      listening: 'వింటున్నాను… స్పష్టంగా చెప్పండి',
+      stop: 'ఆపండి',
+      opened: 'తెరవబడింది',
+      langToast: 'భాష మార్చబడింది',
+      micNeed: 'వాయిస్ ఇన్‌పుట్‌కి Chrome, Edge లేదా Safari అవసరం',
+      stepLangToast: 'పై బార్‌లో మీ భాషను ఎంచుకోండి',
+      rExit: '<strong>జయమార్తాండ గేట్ (తూర్పు నిష్క్రమణ)</strong> మ్యాప్‌లో చూపాను — దీపాలంకరణకు ఉత్తమ వ్యూ.',
+      rShoe: 'లోపలికి వెళ్లే ముందు చెప్పులు తీయాలి. <strong>చెప్పుల స్టాండ్</strong> మ్యాప్‌లో పిన్ చేశాను.',
+      rHowdah: '<strong>బంగారు అంబారీ</strong> సుమారు 750 కిలోలు (~80 కిలోల స్వచ్ఛమైన బంగారం) బరువు ఉంటుంది.',
+      rLight: 'రోజువారీ: 10 AM–5:30 PM. దీపాలంకరణ: ఆదివారం 7–8 PM. సౌండ్ & లైట్: సోమ–శని 7–7:45 PM.',
+      rTicket: 'భారతీయ పెద్దలు ₹120 · పిల్లలు ₹70 · విదేశీయులు ₹1,000 · విద్యార్థులు ₹30 · షో ₹100/₹50.',
+      rRule: 'చెప్పులు తీయాలి, లోపల ఫోటోలు/ఫ్లాష్ నిషేధం, పెద్ద బ్యాగ్స్ క్లోక్‌రూమ్‌లో ఉంచాలి, డ్రోన్‌లు నిషేధం.',
+      rDurbar: '155 అడుగుల <strong>దివాన్-ఎ-ఆమ్ (దర్బార్ హాల్)</strong> తెరిచాను.',
+      rWc: 'దక్షిణ ప్రాంగణం దగ్గర విశ్రాంతి గదులు ఉన్నాయి.',
+      rDefault: '1912లో హెన్రీ ఇర్విన్ ఇండో-సార్సెనిక్ శైలిలో నిర్మించారు. గేట్లు, టికెట్లు, షోలు లేదా నియమాల గురించి అడగండి!',
+    },
+    sync: {
+      title: 'అధికారిక లైవ్ సింక్ & SQL డేటాబేస్',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'ఇప్పుడు సింక్ చేయండి',
+      defaultMsg: 'mysorepalace.karnataka.gov.in కు కనెక్ట్ అయింది · SQLite సిద్ధం.',
+    },
+    poiCat: { gate: 'గేట్', attraction: 'మందిరం', facility: 'సౌకర్యం' },
+  },
+  ml: {
+    sqlSync: 'SQL സിങ്ക്',
+    askAi: 'റോയൽ AI ചോദിക്കൂ',
+    switchUser: 'ഉപയോക്താവിനെ മാറ്റുക',
+    exp: {
+      eyebrow: 'ഓഡിയോ & ടെക്സ്റ്റ് പൈതൃക ഗൈഡ്',
+      title: 'കൊട്ടാര പര്യവേക്ഷണം',
+      speed: 'വേഗത',
+      mp3Ready: 'ഓഫ്‌ലൈൻ യഥാർത്ഥ MP3 ഓഡിയോ തയ്യാർ',
+      mp3Note: 'എല്ലാ 9 ഭാഷകളിലെയും 63 MP3 ഓഡിയോ ഫയലുകൾ ഓഫ്‌ലൈനായി ലഭ്യമാണ്.',
+      play: 'പ്ലേ ചെയ്യുക',
+      pause: 'നിർത്തുക',
+      resume: 'തുടരുക',
+      readScript: 'സ്ക്രിപ്റ്റ് വായിക്കൂ',
+      hideScript: 'സ്ക്രിപ്റ്റ് മറയ്ക്കൂ',
+      locateMap: 'മാപ്പിൽ കാണുക',
+      narrating: 'വിവരിക്കുന്നു',
+      paused: 'നിർത്തിയിരിക്കുന്നു',
+      credits: 'ചിത്രങ്ങൾ: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · ഗ്രൗണ്ട് ഫ്ലോർ',
+        kalyana_mantapa: '1912 · അഷ്ടഭുജ ഹാൾ',
+        durbar_hall: '1912 · ഒന്നാം നില',
+        ambavilasa: '1912 · പ്രൈവറ്റ് ദർബാർ',
+        golden_howdah: 'രാജകീയ ഖജനാവ്',
+        residential_museum: 'രാജകീയ മ്യൂസിയം',
+        fort_temples: '14–19 നൂറ്റാണ്ട് · വളപ്പ്',
+      },
+    },
+    map: {
+      eyebrow: 'ഇന്ററാക്ടീവ് കാമ്പസും Google മാപ്പും',
+      title: 'ലൈവ് കൊട്ടാര മാപ്പ്',
+      openGmaps: 'Google മാപ്പ് തുറക്കുക',
+      mapView: 'മാപ്പ്',
+      satView: 'സാറ്റലൈറ്റ്',
+      useGps: 'എന്റെ GPS',
+      gpsErr: 'GPS ലഭ്യമല്ല — സൗത്ത് ഗേറ്റ് ഉപയോഗിക്കുന്നു',
+      mapNote: 'Google മാപ്പ് തത്സമയ വഴികളോടെ തുറക്കുന്നു. ഓഫ്‌ലൈനിലാണെങ്കിൽ മുകളിലെ ബട്ടൺ ഉപയോഗിക്കൂ.',
+      simOn: 'സിമുലേഷൻ: സൗത്ത് ഗേറ്റ്',
+      simOff: 'സൗത്ത് ഗേറ്റ് GPS പരീക്ഷിക്കുക',
+      all: 'എല്ലാം',
+      gate: 'ഗേറ്റുകൾ',
+      attraction: 'ആകർഷണങ്ങൾ',
+      facility: 'സൗകര്യങ്ങൾ',
+      eastLawn: 'കിഴക്കൻ പുൽത്തകിടി',
+      illumLabel: '(ദീപാലങ്കാരം)',
+      routeHere: 'ഇവിടേക്ക് വഴി',
+      walkGmaps: 'Google മാപ്പിൽ നടക്കൂ',
+      streetView: 'സ്ട്രീറ്റ് വ്യൂ',
+      audioGuide: 'ഓഡിയോ ഗൈഡ്',
+      wayTitle: 'വഴി നിർദ്ദേശം',
+      startLabel: 'തുടങ്ങുന്ന സ്ഥലം',
+      destLabel: 'ലക്ഷ്യസ്ഥാനം',
+      showRoute: 'വഴി കാണിക്കുക',
+      clear: 'മായ്ക്കുക',
+      distance: 'ദൂരം',
+      estWalk: 'നടത്ത സമയം',
+      min: 'മിനിറ്റ്',
+      walkTo: 'നടക്കുക:',
+      arriveAt: 'എത്തേണ്ട സ്ഥലം:',
+    },
+    ev: {
+      eyebrow: 'ലൈവ് IST സമയക്രമം',
+      title: 'പരിപാടികളും ദീപാലങ്കാരവും',
+      clockLbl: 'മൈസൂർ സമയം (IST)',
+      liveNow: 'ഇപ്പോൾ ലൈവ്',
+      opens10: 'രാവിലെ 10ന് തുറക്കും',
+      sunHol: 'ഞായർ & അവധി ദിവസങ്ങൾ',
+      monSat: 'തിങ്കൾ – ശനി',
+      closesIn: 'അടയ്ക്കാൻ',
+      opensIn: 'തുറക്കാൻ',
+      endsIn: 'അവസാനിക്കാൻ',
+      nextIn: 'അടുത്തത്',
+      startsIn: 'തുടങ്ങാൻ',
+      viewGate: 'മാപ്പിൽ ഗേറ്റ് കാണുക',
+      cards: {
+        daily: { title: 'ദിവസേനയുള്ള സമയം', sched: 'എല്ലാ ദിവസവും · 10:00 AM – 5:30 PM IST', desc: 'രാജകീയ ഹാളുകളിലേക്കും മ്യൂസിയത്തിലേക്കും പ്രവേശനം.' },
+        illum: { title: 'കൊട്ടാര ദീപാലങ്കാരം', sched: 'ഞായർ & അവധി · 7:00 – 8:00 PM IST', desc: '97,000+ സ്വർണ്ണ ബൾബുകളുടെ പ്രഭ — സൗജന്യ കാഴ്ച.' },
+        sl: { title: 'സൗണ്ട് & ലൈറ്റ് ഷോ', sched: 'തിങ്കൾ – ശനി · 7:00 – 7:45 PM IST', desc: '600 വർഷത്തെ വഡയാർ ചരിത്രം 45 മിനിറ്റിൽ.' },
+      },
+    },
+    pr: {
+      eyebrow: 'ബജറ്റ് പ്ലാനർ & SQL യാത്രകൾ',
+      title: 'ടിക്കറ്റ് നിരക്കും കാൽക്കുലേറ്ററും',
+      locateBtn: 'ടിക്കറ്റ് കൗണ്ടർ കാണുക',
+      addon: 'ആഡ്-ഓൺ',
+      estSpend: 'കണക്കാക്കിയ ചെലവ്',
+      reset: 'റീസെറ്റ്',
+      emptyHint: 'കണക്കാക്കാൻ + ബട്ടൺ അമർത്തുക.',
+      total: 'ആകെ',
+      visitors: 'സന്ദർശകർ',
+      tripPh: 'യാത്രയുടെ പേര്',
+      saveTrip: 'സേവ് ചെയ്യുക',
+      savedTrips: 'സേവ് ചെയ്ത യാത്രകൾ',
+      addOneToast: 'ആദ്യം 1 ടിക്കറ്റ് എങ്കിലും ചേർക്കുക',
+      savedToast: 'യാത്രാ പ്ലാൻ പ്രാദേശികമായി സേവ് ചെയ്തു',
+      defaultTrip: 'കുടുംബ കൊട്ടാര സന്ദർശനം',
+    },
+    ru: {
+      eyebrow: 'സന്ദർശക മര്യാദകൾ',
+      title: 'സന്ദർശക നിയമങ്ങൾ',
+      shoeBtn: 'ഷൂ സ്റ്റാൻഡ് കണ്ടെത്തുക',
+      all: 'എല്ലാ നിയമങ്ങളും',
+      dos: 'ചെയ്യേണ്ടവ',
+      donts: 'ചെയ്യരുതാത്തവ',
+      checklist: 'ചെക്ക്‌ലിസ്റ്റ്',
+      reviewed: 'വായിച്ചു',
+      dosTitle: 'ചെയ്യേണ്ടവ',
+      dontsTitle: 'ചെയ്യരുതാത്തവ',
+    },
+    ai: {
+      title: 'റോയൽ AI സഹായി',
+      sub: 'ഓഫ്‌ലൈൻ സ്മാർട്ട് മോഡ് · ഓട്ടോ-നാവിഗേഷൻ',
+      placeholder: "ചരിത്രമോ 'ഷൂ സ്റ്റാൻഡ്' എന്നോ ചോദിക്കൂ...",
+      listening: 'കേൾക്കുന്നു… വ്യക്തമായി സംസാരിക്കൂ',
+      stop: 'നിർത്തുക',
+      opened: 'തുറന്നു',
+      langToast: 'ഭാഷ മാറ്റി',
+      micNeed: 'വോയ്‌സ് ഇൻപുട്ടിന് Chrome, Edge അല്ലെങ്കിൽ Safari വേണം',
+      stepLangToast: 'മുകളിലെ ബാറിൽ നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക',
+      rExit: '<strong>ജയമാർത്താണ്ഡ ഗേറ്റ് (കിഴക്കൻ വഴി)</strong> മാപ്പിൽ കാണിച്ചിട്ടുണ്ട് — ദീപാലങ്കാരം കാണാൻ മികച്ച ഇടം.',
+      rShoe: 'അകത്തേക്ക് കയറും മുമ്പ് ചെരുപ്പുകൾ അഴിക്കണം. <strong>ഷൂ സ്റ്റാൻഡ്</strong> മാപ്പിൽ അടയാളപ്പെടുത്തിയിട്ടുണ്ട്.',
+      rHowdah: '<strong>സ്വർണ്ണ അമ്പാരിക്ക്</strong> ഏകദേശം 750 കിലോ (~80 കിലോ ശുദ്ധ സ്വർണ്ണം) ഭാരമുണ്ട്.',
+      rLight: 'ദിവസേന: 10 AM–5:30 PM. ദീപാലങ്കാരം: ഞായർ 7–8 PM. സൗണ്ട് & ലൈറ്റ്: തിങ്കൾ–ശനി 7–7:45 PM.',
+      rTicket: 'ഇന്ത്യൻ മുതിർന്നവർ ₹120 · കുട്ടികൾ ₹70 · വിദേശികൾ ₹1,000 · വിദ്യാർത്ഥികൾ ₹30 · ഷോ ₹100/₹50.',
+      rRule: 'ചെരുപ്പ് അഴിക്കണം, അകത്ത് ഫോട്ടോ/ഫ്ലാഷ് നിരോധനം, വലിയ ബാഗുകൾ ക്ലോക്ക്‌റൂമിൽ വയ്ക്കണം, ഡ്രോൺ നിരോധനം.',
+      rDurbar: '155 അടി നീളമുള്ള <strong>ദിവാൻ-ഇ-ആം (ദർബാർ ഹാൾ)</strong> തുറന്നു.',
+      rWc: 'തെക്കൻ മുറ്റത്തിനടുത്ത് ടോയ്‌ലറ്റുകൾ ലഭ്യമാണ്.',
+      rDefault: '1912-ൽ ഹെൻറി ഇർവിൻ ഇൻഡോ-സാർസെനിക് ശൈലിയിൽ നിർമ്മിച്ച കൊട്ടാരം. ഗേറ്റ്, ടിക്കറ്റ്, നിയമങ്ങൾ എന്നിവ ചോദിക്കൂ!',
+    },
+    sync: {
+      title: 'ഔദ്യോഗിക ലൈവ് സിങ്ക് & SQL ഡാറ്റാബേസ്',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'ഇപ്പോൾ സിങ്ക് ചെയ്യുക',
+      defaultMsg: 'mysorepalace.karnataka.gov.in ബന്ധിപ്പിച്ചു · SQLite തയ്യാർ.',
+    },
+    poiCat: { gate: 'ഗേറ്റ്', attraction: 'ഹാൾ', facility: 'സൗകര്യം' },
+  },
+  hi: {
+    sqlSync: 'SQL सिंक',
+    askAi: 'रॉयल AI से पूछें',
+    switchUser: 'उपयोगकर्ता बदलें',
+    exp: {
+      eyebrow: 'ऑडियो और टेक्स्ट विरासत गाइड',
+      title: 'पैलेस अन्वेषण',
+      speed: 'गति',
+      mp3Ready: 'ऑफ़लाइन मूल MP3 ऑडियो तैयार',
+      mp3Note: 'सभी 9 भाषाओं की 63 मूल MP3 ऑडियो फ़ाइलें उपलब्ध हैं — बिना इंटरनेट स्पष्ट उच्चारण के साथ।',
+      play: 'चलाएँ',
+      pause: 'रोकें',
+      resume: 'जारी रखें',
+      readScript: 'स्क्रिप्ट पढ़ें',
+      hideScript: 'स्क्रिप्ट छिपाएँ',
+      locateMap: 'नक्शे पर देखें',
+      narrating: 'सुना रहा है',
+      paused: 'रुका हुआ',
+      credits: 'तस्वीरें: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · भूतल',
+        kalyana_mantapa: '1912 · अष्टकोणीय हॉल',
+        durbar_hall: '1912 · प्रथम तल',
+        ambavilasa: '1912 · निजी दरबार',
+        golden_howdah: 'शाही खजाना',
+        residential_museum: 'शाही संग्रहालय',
+        fort_temples: '14–19वीं सदी · प्रांगण',
+      },
+    },
+    map: {
+      eyebrow: 'इंटरैक्टिव परिसर और Google मैप',
+      title: 'लाइव पैलेस मैप',
+      openGmaps: 'Google मैप खोलें',
+      mapView: 'मैप',
+      satView: 'सैटेलाइट',
+      useGps: 'मेरा GPS',
+      gpsErr: 'GPS उपलब्ध नहीं — साउथ गेट सिमुलेशन सक्रिय',
+      mapNote: 'Google मैप लाइव रास्तों के साथ लोड होता है। ऑफ़लाइन होने पर ऊपर के बटन इस्तेमाल करें।',
+      simOn: 'सिमुलेशन: साउथ गेट',
+      simOff: 'साउथ गेट GPS आज़माएँ',
+      all: 'सभी',
+      gate: 'गेट',
+      attraction: 'आकर्षण',
+      facility: 'सुविधाएँ',
+      eastLawn: 'पूर्वी लॉन',
+      illumLabel: '(रोशनी शो)',
+      routeHere: 'यहाँ का रास्ता',
+      walkGmaps: 'Google मैप में चलें',
+      streetView: 'स्ट्रीट व्यू',
+      audioGuide: 'ऑडियो गाइड',
+      wayTitle: 'पैदल रास्ता खोजक',
+      startLabel: 'शुरुआती स्थान',
+      destLabel: 'गंतव्य स्थान',
+      showRoute: 'रास्ता दिखाएँ',
+      clear: 'साफ़ करें',
+      distance: 'दूरी',
+      estWalk: 'पैदल समय',
+      min: 'मिनट',
+      walkTo: 'यहाँ जाएँ:',
+      arriveAt: 'गंतव्य:',
+    },
+    ev: {
+      eyebrow: 'लाइव IST समय-सारणी',
+      title: 'कार्यक्रम और रोशनी',
+      clockLbl: 'मैसूरु समय (IST)',
+      liveNow: 'अभी लाइव',
+      opens10: 'सुबह 10 बजे खुलेगा',
+      sunHol: 'रविवार व अवकाश',
+      monSat: 'सोम – शनि',
+      closesIn: 'बंद होने में',
+      opensIn: 'खुलने में',
+      endsIn: 'समाप्त होने में',
+      nextIn: 'अगला शो',
+      startsIn: 'शुरू होने में',
+      viewGate: 'नक्शे पर गेट देखें',
+      cards: {
+        daily: { title: 'दैनिक पैलेस समय', sched: 'प्रतिदिन · सुबह 10:00 – शाम 5:30 IST', desc: 'शाही कक्षों और संग्रहालय का पूरा प्रवेश।' },
+        illum: { title: 'महल रोशनी (इल्यूमिनेशन)', sched: 'रविवार व अवकाश · शाम 7:00 – 8:00 IST', desc: '97,000+ सुनहरे बल्बों की चमक — नि:शुल्क दर्शन।' },
+        sl: { title: 'साउंड एंड लाइट शो', sched: 'सोम – शनि · शाम 7:00 – 7:45 IST', desc: '600 वर्षों के वाडियार इतिहास की 45 मिनट की प्रस्तुति।' },
+      },
+    },
+    pr: {
+      eyebrow: 'बजट प्लानर और SQL ट्रिप',
+      title: 'टिकट दरें और कैलकुलेटर',
+      locateBtn: 'टिकट काउंटर खोजें',
+      addon: 'अतिरिक्त',
+      estSpend: 'अनुमानित खर्च',
+      reset: 'रीसेट',
+      emptyHint: 'गणना करने के लिए + बटन दबाएँ।',
+      total: 'कुल',
+      visitors: 'आगंतुक',
+      tripPh: 'ट्रिप का नाम',
+      saveTrip: 'सहेजें',
+      savedTrips: 'सहेजी गई ट्रिप',
+      addOneToast: 'पहले कम से कम 1 टिकट जोड़ें',
+      savedToast: 'ट्रिप योजना स्थानीय रूप से सहेजी गई',
+      defaultTrip: 'परिवार पैलेस यात्रा',
+    },
+    ru: {
+      eyebrow: 'आगंतुक शिष्टाचार',
+      title: 'आगंतुक नियम',
+      shoeBtn: 'जूता स्टैंड खोजें',
+      all: 'सभी नियम',
+      dos: 'करने योग्य',
+      donts: 'वर्जित',
+      checklist: 'चेकलिस्ट',
+      reviewed: 'पढ़े गए',
+      dosTitle: 'शाही नियम (क्या करें)',
+      dontsTitle: 'वर्जित कार्य (क्या न करें)',
+    },
+    ai: {
+      title: 'रॉयल AI सहायक',
+      sub: 'ऑफ़लाइन स्मार्ट मोड · ऑटो-नेविगेशन',
+      placeholder: "इतिहास या 'शू स्टैंड' पूछें...",
+      listening: 'सुन रहा हूँ… स्पष्ट बोलें',
+      stop: 'रोकें',
+      opened: 'खुल गया',
+      langToast: 'भाषा बदल गई',
+      micNeed: 'आवाज़ इनपुट के लिए Chrome, Edge या Safari आवश्यक है',
+      stepLangToast: 'ऊपर के बार में अपनी भाषा चुनें',
+      rExit: 'नक्शे पर <strong>जयमार्तंड गेट (पूर्वी निकास)</strong> दिखाया गया है — रोशनी देखने के लिए सर्वोत्तम।',
+      rShoe: 'प्रवेश से पहले जूते उतारना अनिवार्य है। <strong>शू स्टैंड</strong> नक्शे पर चिह्नित किया गया है।',
+      rHowdah: '<strong>स्वर्ण हौदा (अंबारी)</strong> लगभग 750 किलोग्राम (~80 किलो शुद्ध सोना) वज़नी है।',
+      rLight: 'दैनिक: 10 AM–5:30 PM। रोशनी: रविवार 7–8 PM। साउंड एंड लाइट: सोम–शनि 7–7:45 PM।',
+      rTicket: 'भारतीय वयस्क ₹120 · बच्चे ₹70 · विदेशी ₹1,000 · छात्र ₹30 · शो ₹100/₹50।',
+      rRule: 'जूते उतारें, अंदर फ़ोटोग्राफ़ी/फ़्लैश मना है, बड़े बैग क्लोकरूम में रखें, ड्रोन वर्जित।',
+      rDurbar: '155 फुट लंबा <strong>दीवान-ए-आम (दरबार हॉल)</strong> खुल गया है।',
+      rWc: 'दक्षिणी लॉन के पास वॉशरूम उपलब्ध हैं।',
+      rDefault: '1912 में हेनरी इरविन द्वारा इंडो-सारासेनिक शैली में निर्मित। गेट, टिकट, शो या नियमों के बारे में पूछें!',
+    },
+    sync: {
+      title: 'आधिकारिक लाइव सिंक व SQL डेटाबेस',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'अभी सिंक करें',
+      defaultMsg: 'mysorepalace.karnataka.gov.in से जुड़ा · SQLite तैयार।',
+    },
+    poiCat: { gate: 'गेट', attraction: 'हॉल', facility: 'सुविधा' },
+  },
+  ta: {
+    sqlSync: 'SQL ஒத்திசைவு',
+    askAi: 'ராயல் AI கேளுங்கள்',
+    switchUser: 'பயனரை மாற்று',
+    exp: {
+      eyebrow: 'ஆடியோ & உரை பாரம்பரிய வழிகாட்டி',
+      title: 'அரண்மனை ஆய்வு',
+      speed: 'வேகம்',
+      mp3Ready: 'ஆஃப்லைன் அசல் MP3 ஆடியோ தயார்',
+      mp3Note: '9 மொழிகளுக்கும் 63 அசல் MP3 ஆடியோ கோப்புகள் ஆஃப்லைனில் கிடைக்கின்றன.',
+      play: 'இயக்கு',
+      pause: 'இடைநிறுத்து',
+      resume: 'தொடர்',
+      readScript: 'உரையைப் படி',
+      hideScript: 'உரையை மறை',
+      locateMap: 'வரைபடத்தில் காண்க',
+      narrating: 'விவரிக்கிறது',
+      paused: 'நிறுத்தப்பட்டுள்ளது',
+      credits: 'புகைப்படங்கள்: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · தரைத்தளம்',
+        kalyana_mantapa: '1912 · எண்கோண மண்டபம்',
+        durbar_hall: '1912 · முதல் தளம்',
+        ambavilasa: '1912 · தனி தர்பார்',
+        golden_howdah: 'அரச கருவூலம்',
+        residential_museum: 'அரச அருங்காட்சியகம்',
+        fort_temples: '14–19ஆம் நூற்றாண்டு',
+      },
+    },
+    map: {
+      eyebrow: 'வளாகம் & Google வரைபடம்',
+      title: 'நேரடி அரண்மனை வரைபடம்',
+      openGmaps: 'Google வரைபடம்',
+      mapView: 'வரைபடம்',
+      satView: 'செயற்கைக்கோள்',
+      useGps: 'என் GPS',
+      gpsErr: 'GPS இல்லை — தெற்கு வாயில் பயன்படுத்தப்படுகிறது',
+      mapNote: 'Google வரைபடம் நேரடி வழிகளுடன் ஏற்றப்படும். ஆஃப்லைனில் மேலுள்ள பொத்தான்களைப் பயன்படுத்தவும்.',
+      simOn: 'மாதிரி: தெற்கு வாயில்',
+      simOff: 'தெற்கு வாயில் GPS',
+      all: 'அனைத்தும்',
+      gate: 'வாயில்கள்',
+      attraction: 'அரங்குகள்',
+      facility: 'வசதிகள்',
+      eastLawn: 'கிழக்கு புல்வெளி',
+      illumLabel: '(விளக்கு அலங்காரம்)',
+      routeHere: 'இங்கே வழி',
+      walkGmaps: 'Google வரைபட வழி',
+      streetView: 'தெருக் காட்சி',
+      audioGuide: 'ஆடியோ வழிகாட்டி',
+      wayTitle: 'நடைபாதை வழிகாட்டி',
+      startLabel: 'தொடக்க இடம்',
+      destLabel: 'சேரும் இடம்',
+      showRoute: 'வழியைக் காட்டு',
+      clear: 'அழி',
+      distance: 'தூரம்',
+      estWalk: 'நடை நேரம்',
+      min: 'நிமி',
+      walkTo: 'செல்லவும்:',
+      arriveAt: 'சேரும் இடம்:',
+    },
+    ev: {
+      eyebrow: 'நேரடி IST அட்டவணை',
+      title: 'நிகழ்ச்சிகள் & விளக்கு அலங்காரம்',
+      clockLbl: 'மைசூர் நேரம் (IST)',
+      liveNow: 'இப்போது நேரலை',
+      opens10: 'காலை 10க்கு திறக்கும்',
+      sunHol: 'ஞாயிறு & விடுமுறை',
+      monSat: 'திங்கள் – சனி',
+      closesIn: 'மூட இன்னும்',
+      opensIn: 'திறக்க இன்னும்',
+      endsIn: 'முடிய இன்னும்',
+      nextIn: 'அடுத்தது',
+      startsIn: 'தொடங்க இன்னும்',
+      viewGate: 'வரைபடத்தில் வாயில்',
+      cards: {
+        daily: { title: 'தினசரி அரண்மனை நேரம்', sched: 'தினமும் · 10:00 AM – 5:30 PM IST', desc: 'அரச அரங்குகள் & அருங்காட்சியக முழு அணுகல்.' },
+        illum: { title: 'அரண்மனை விளக்கு அலங்காரம்', sched: 'ஞாயிறு & விடுமுறை · 7:00 – 8:00 PM IST', desc: '97,000+ தங்க விளக்குகள் — இலவச காட்சி.' },
+        sl: { title: 'ஒலி & ஒளி காட்சி', sched: 'திங்கள் – சனி · 7:00 – 7:45 PM IST', desc: '600 ஆண்டு உடையார் வரலாறு 45 நிமிடங்களில்.' },
+      },
+    },
+    pr: {
+      eyebrow: 'பட்ஜெட் & SQL பயணங்கள்',
+      title: 'டிக்கெட் விலை & கணிப்பான்',
+      locateBtn: 'டிக்கெட் கவுண்டர்',
+      addon: 'கூடுதல்',
+      estSpend: 'மதிப்பிடப்பட்ட செலவு',
+      reset: 'மீட்டமை',
+      emptyHint: 'கணக்கிட + பொத்தானை அழுத்தவும்.',
+      total: 'மொத்தம்',
+      visitors: 'பார்வையாளர்கள்',
+      tripPh: 'பயணப் பெயர்',
+      saveTrip: 'சேமி',
+      savedTrips: 'சேமித்த பயணங்கள்',
+      addOneToast: 'முதலில் 1 டிக்கெட் சேர்க்கவும்',
+      savedToast: 'பயணத் திட்டம் சேமிக்கப்பட்டது',
+      defaultTrip: 'குடும்ப அரண்மனை பயணம்',
+    },
+    ru: {
+      eyebrow: 'பார்வையாளர் ஒழுக்கம்',
+      title: 'பார்வையாளர் விதிகள்',
+      shoeBtn: 'காலணி வைப்பிடம்',
+      all: 'அனைத்தும்',
+      dos: 'செய்ய வேண்டியவை',
+      donts: 'செய்யக்கூடாதவை',
+      checklist: 'பட்டியல்',
+      reviewed: 'பார்த்தவை',
+      dosTitle: 'செய்ய வேண்டியவை',
+      dontsTitle: 'செய்யக்கூடாதவை',
+    },
+    ai: {
+      title: 'ராயல் AI உதவியாளர்',
+      sub: 'ஆஃப்லைன் ஸ்மார்ட் · தானியங்கி வழிகாட்டி',
+      placeholder: "வரலாறு அல்லது 'காலணி' கேளுங்கள்...",
+      listening: 'கேட்கிறேன்… தெளிவாகப் பேசுங்கள்',
+      stop: 'நிறுத்து',
+      opened: 'திறக்கப்பட்டது',
+      langToast: 'மொழி மாற்றப்பட்டது',
+      micNeed: 'குரல் உள்ளீட்டிற்கு Chrome, Edge அல்லது Safari தேவை',
+      stepLangToast: 'மேல் பட்டியில் மொழியைத் தேர்ந்தெடுக்கவும்',
+      rExit: '<strong>ஜெயமார்த்தாண்ட வாயில் (கிழக்கு வெளியேற்றம்)</strong> வரைபடத்தில் காட்டப்பட்டுள்ளது.',
+      rShoe: 'உள்ளே செல்லும் முன் காலணிகளை அகற்ற வேண்டும். <strong>காலணி வைப்பிடம்</strong> காட்டப்பட்டுள்ளது.',
+      rHowdah: '<strong>தங்க அம்பாரி</strong> சுமார் 750 கிலோ (~80 கிலோ தங்கம்) எடையுடையது.',
+      rLight: 'தினமும்: 10 AM–5:30 PM. விளக்கு: ஞாயிறு 7–8 PM. ஒலி-ஒளி: திங்கள்–சனி 7–7:45 PM.',
+      rTicket: 'இந்திய பெரியவர் ₹120 · குழந்தை ₹70 · வெளிநாட்டினர் ₹1,000 · மாணவர் ₹30 · காட்சி ₹100/₹50.',
+      rRule: 'காலணிகளை அகற்றுக, உள்ளே புகைப்படம் தடை, பைகளை ஒப்படைக்கவும், ட்ரோன் தடை.',
+      rDurbar: '155 அடி <strong>திவான்-இ-ஆம் (தர்பார் ஹால்)</strong> திறக்கப்பட்டது.',
+      rWc: 'தெற்கு முற்றம் அருகில் கழிப்பறைகள் உள்ளன.',
+      rDefault: '1912-இல் ஹென்றி இர்வின் கட்டிய இந்தோ-சாரசெனிக் அரண்மனை. வாயில், டிக்கெட் அல்லது விதிகள் பற்றி கேளுங்கள்!',
+    },
+    sync: {
+      title: 'நேரடி அதிகாரப்பூர்வ ஒத்திசைவு & SQL',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'இப்போது ஒத்திசை',
+      defaultMsg: 'mysorepalace.karnataka.gov.in இணைக்கப்பட்டது · SQLite தயார்.',
+    },
+    poiCat: { gate: 'வாயில்', attraction: 'அரங்கு', facility: 'வசதி' },
+  },
+  fr: {
+    sqlSync: 'Sync SQL',
+    askAi: 'Royal AI',
+    switchUser: 'Changer',
+    exp: {
+      eyebrow: 'Guide Patrimoine Audio & Texte',
+      title: 'Explorer le Palais',
+      speed: 'Vitesse',
+      mp3Ready: 'Audio MP3 Natif Hors-ligne Prêt',
+      mp3Note: 'Les 63 fichiers audio MP3 natifs (9 langues) sont inclus pour une écoute hors-ligne authentique.',
+      play: 'Écouter',
+      pause: 'Pause',
+      resume: 'Reprendre',
+      readScript: 'Lire le texte',
+      hideScript: 'Masquer',
+      locateMap: 'Voir sur la carte',
+      narrating: 'Narration',
+      paused: 'En pause',
+      credits: 'Photos : Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · Rez-de-chaussée',
+        kalyana_mantapa: '1912 · Salle Octogonale',
+        durbar_hall: '1912 · 1er Étage',
+        ambavilasa: '1912 · Durbar Privé',
+        golden_howdah: 'Trésor Royal',
+        residential_museum: 'Musée Royal',
+        fort_temples: 'XIVe–XIXe s. · Parc',
+      },
+    },
+    map: {
+      eyebrow: 'Campus Interactif & Google Maps',
+      title: 'Carte en Direct',
+      openGmaps: 'Ouvrir Google Maps',
+      mapView: 'Plan',
+      satView: 'Satellite',
+      useGps: 'Mon GPS',
+      gpsErr: 'GPS indisponible — Porte Sud simulée',
+      mapNote: 'Google Maps s’affiche en direct avec itinéraires. Hors-ligne, utilisez les boutons ci-dessus.',
+      simOn: 'Simulation : Porte Sud',
+      simOff: 'Simuler GPS Porte Sud',
+      all: 'Tout',
+      gate: 'Portes',
+      attraction: 'Salles',
+      facility: 'Services',
+      eastLawn: 'Pelouse Est',
+      illumLabel: '(Illumination)',
+      routeHere: 'Itinéraire',
+      walkGmaps: 'Google Maps à pied',
+      streetView: 'Street View',
+      audioGuide: 'Audioguide',
+      wayTitle: 'Itinéraire à pied',
+      startLabel: 'Départ',
+      destLabel: 'Destination',
+      showRoute: 'Afficher le trajet',
+      clear: 'Effacer',
+      distance: 'Distance',
+      estWalk: 'Durée',
+      min: 'min',
+      walkTo: 'Aller vers',
+      arriveAt: 'Arrivée à',
+    },
+    ev: {
+      eyebrow: 'Horaires en Direct (IST)',
+      title: 'Spectacles & Illumination',
+      clockLbl: 'Heure de Mysuru (IST)',
+      liveNow: 'EN DIRECT',
+      opens10: 'OUVRE À 10H',
+      sunHol: 'DIM & FÉRIÉS',
+      monSat: 'LUN – SAM',
+      closesIn: 'Ferme dans',
+      opensIn: 'Ouvre dans',
+      endsIn: 'Finit dans',
+      nextIn: 'Prochain dans',
+      startsIn: 'Commence dans',
+      viewGate: 'Voir la porte sur la carte',
+      cards: {
+        daily: { title: 'Horaires Quotidiens', sched: 'Tous les jours · 10h00 – 17h30 IST', desc: 'Accès complet aux salles royales et au Musée Résidentiel.' },
+        illum: { title: 'Illumination du Palais', sched: 'Dimanches & Fériés · 19h00 – 20h00 IST', desc: '97 000+ ampoules dorées sur chaque dôme — gratuit.' },
+        sl: { title: 'Son & Lumière', sched: 'Lun – Sam · 19h00 – 19h45 IST', desc: 'Récit de 45 min sur 600 ans d’histoire Wadiyar.' },
+      },
+    },
+    pr: {
+      eyebrow: 'Budget & Voyages SQL',
+      title: 'Billets & Calculateur',
+      locateBtn: 'Trouver les guichets',
+      addon: 'Option',
+      estSpend: 'Total estimé',
+      reset: 'Réinitialiser',
+      emptyHint: 'Appuyez sur + pour calculer.',
+      total: 'Total',
+      visitors: 'visiteurs',
+      tripPh: 'Nom du voyage',
+      saveTrip: 'Enregistrer',
+      savedTrips: 'Voyages enregistrés',
+      addOneToast: 'Ajoutez au moins 1 billet',
+      savedToast: 'Voyage enregistré localement',
+      defaultTrip: 'Visite familiale',
+    },
+    ru: {
+      eyebrow: 'Étiquette des Visiteurs',
+      title: 'Règles du Palais',
+      shoeBtn: 'Consigne chaussures',
+      all: 'Toutes',
+      dos: 'À faire',
+      donts: 'Interdits',
+      checklist: 'Liste',
+      reviewed: 'lues',
+      dosTitle: 'À faire',
+      dontsTitle: 'Interdits',
+    },
+    ai: {
+      title: 'Concierge Royal AI',
+      sub: 'Mode Intelligent Hors-ligne · Navigation',
+      placeholder: 'Histoire ou « chaussures »...',
+      listening: 'Écoute en cours… parlez clairement',
+      stop: 'Arrêter',
+      opened: 'Ouvert',
+      langToast: 'Langue changée',
+      micNeed: 'La dictée vocale requiert Chrome, Edge ou Safari',
+      stepLangToast: 'Choisissez votre langue en haut',
+      rExit: 'Carte centrée sur <strong>Jayamarthanda Gate (Sortie Est)</strong> — vue idéale pour l’illumination.',
+      rShoe: 'Chaussures interdites à l’intérieur. J’ai indiqué la <strong>consigne à chaussures</strong>.',
+      rHowdah: 'Le <strong>Howdah d’or (Ambari)</strong> pèse ~750 kg (~80 kg d’or pur) pour Dasara.',
+      rLight: 'Quotidien : 10h–17h30. Illumination : Dim 19h–20h. Son & Lumière : Lun–Sam 19h–19h45.',
+      rTicket: 'Adulte indien ₹120 · Enfant ₹70 · Étranger ₹1 000 · Étudiant ₹30 · Show ₹100/₹50.',
+      rRule: 'Retirez vos chaussures, photos/flash interdits dedans, sacs au vestiaire, pas de drones.',
+      rDurbar: 'Ouverture du <strong>Diwan-e-Aam (Salle Durbar)</strong> avec ses 155 pieds de colonnades.',
+      rWc: 'Les toilettes visiteurs sont près de la pelouse Sud.',
+      rDefault: 'Achevé en 1912 par Henry Irwin en style indo-sarrasin. Demandez une porte, billets, spectacles ou règles !',
+    },
+    sync: {
+      title: 'Sync Officielle & Base SQL',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'Synchroniser',
+      defaultMsg: 'Connecté à mysorepalace.karnataka.gov.in · SQLite prêt.',
+    },
+    poiCat: { gate: 'Porte', attraction: 'Salle', facility: 'Service' },
+  },
+  de: {
+    sqlSync: 'SQL-Sync',
+    askAi: 'Royal AI',
+    switchUser: 'Wechseln',
+    exp: {
+      eyebrow: 'Audio- & Text-Kulturführer',
+      title: 'Palast entdecken',
+      speed: 'Tempo',
+      mp3Ready: 'Offline-MP3-Audio bereit',
+      mp3Note: 'Alle 63 MP3-Audiodateien in 9 Sprachen sind enthalten — funktioniert offline mit echter Aussprache.',
+      play: 'Abspielen',
+      pause: 'Pause',
+      resume: 'Fortsetzen',
+      readScript: 'Text lesen',
+      hideScript: 'Ausblenden',
+      locateMap: 'Auf Karte zeigen',
+      narrating: 'Erzählt',
+      paused: 'Pausiert',
+      credits: 'Fotos: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · Erdgeschoss',
+        kalyana_mantapa: '1912 · Achteckiger Saal',
+        durbar_hall: '1912 · 1. Stock',
+        ambavilasa: '1912 · Privater Durbar',
+        golden_howdah: 'Schatzkammer',
+        residential_museum: 'Palastmuseum',
+        fort_temples: '14.–19. Jh. · Anlage',
+      },
+    },
+    map: {
+      eyebrow: 'Interaktiver Lageplan & Google Maps',
+      title: 'Live-Palastkarte',
+      openGmaps: 'Google Maps öffnen',
+      mapView: 'Karte',
+      satView: 'Satellit',
+      useGps: 'Mein GPS',
+      gpsErr: 'GPS nicht verfügbar — Südtor simuliert',
+      mapNote: 'Google Maps lädt live mit Fußwegen. Offline bitte die oberen Buttons nutzen.',
+      simOn: 'Simulation: Südtor',
+      simOff: 'Südtor-GPS simulieren',
+      all: 'Alle',
+      gate: 'Tore',
+      attraction: 'Säle',
+      facility: 'Service',
+      eastLawn: 'Ost-Rasen',
+      illumLabel: '(Beleuchtung)',
+      routeHere: 'Route hierhin',
+      walkGmaps: 'Zu Fuß in Google Maps',
+      streetView: 'Street View',
+      audioGuide: 'Audioguide',
+      wayTitle: 'Fußweg-Navigation',
+      startLabel: 'Startpunkt',
+      destLabel: 'Ziel',
+      showRoute: 'Route zeigen',
+      clear: 'Löschen',
+      distance: 'Distanz',
+      estWalk: 'Gehzeit',
+      min: 'Min.',
+      walkTo: 'Gehen zu',
+      arriveAt: 'Ankunft:',
+    },
+    ev: {
+      eyebrow: 'Live-IST-Zeitplan',
+      title: 'Shows & Beleuchtung',
+      clockLbl: 'Mysuru-Zeit (IST)',
+      liveNow: 'JETZT LIVE',
+      opens10: 'ÖFFNET 10 UHR',
+      sunHol: 'SO & FEIERTAGE',
+      monSat: 'MO – SA',
+      closesIn: 'Schließt in',
+      opensIn: 'Öffnet in',
+      endsIn: 'Endet in',
+      nextIn: 'Nächste in',
+      startsIn: 'Startet in',
+      viewGate: 'Tor auf Karte zeigen',
+      cards: {
+        daily: { title: 'Tägliche Öffnungszeiten', sched: 'Täglich · 10:00 – 17:30 Uhr IST', desc: 'Zugang zu allen Königssälen und dem Museum.' },
+        illum: { title: 'Palastbeleuchtung', sched: 'So & Feiertage · 19:00 – 20:00 Uhr IST', desc: '97.000+ goldene Lampen auf allen Kuppeln — kostenlos.' },
+        sl: { title: 'Ton- & Lichtshow', sched: 'Mo – Sa · 19:00 – 19:45 Uhr IST', desc: '45 Min. Geschichte über 600 Jahre Wadiyar-Dynastie.' },
+      },
+    },
+    pr: {
+      eyebrow: 'Budgetplaner & SQL-Reisen',
+      title: 'Ticketpreise & Rechner',
+      locateBtn: 'Ticketschalter finden',
+      addon: 'Zusatz',
+      estSpend: 'Geschätzte Kosten',
+      reset: 'Zurücksetzen',
+      emptyHint: '+ drücken zum Berechnen.',
+      total: 'Gesamt',
+      visitors: 'Besucher',
+      tripPh: 'Reisename',
+      saveTrip: 'Speichern',
+      savedTrips: 'Gespeicherte Reisen',
+      addOneToast: 'Zuerst mind. 1 Ticket hinzufügen',
+      savedToast: 'Reise lokal gespeichert',
+      defaultTrip: 'Familienbesuch Palast',
+    },
+    ru: {
+      eyebrow: 'Besucherregeln',
+      title: 'Palastregeln',
+      shoeBtn: 'Schuhabgabe finden',
+      all: 'Alle',
+      dos: 'Erlaubt',
+      donts: 'Verboten',
+      checklist: 'Checkliste',
+      reviewed: 'gelesen',
+      dosTitle: 'Bitte beachten',
+      dontsTitle: 'Nicht erlaubt',
+    },
+    ai: {
+      title: 'Royal AI Concierge',
+      sub: 'Offline-Smart-Modus · Auto-Navigation',
+      placeholder: 'Geschichte oder „Schuhabgabe“...',
+      listening: 'Höre zu… bitte deutlich sprechen',
+      stop: 'Stopp',
+      opened: 'Geöffnet',
+      langToast: 'Sprache geändert',
+      micNeed: 'Spracheingabe benötigt Chrome, Edge oder Safari',
+      stepLangToast: 'Wählen Sie oben Ihre Sprache',
+      rExit: 'Karte auf <strong>Jayamarthanda-Tor (Ostausgang)</strong> zentriert — bester Blick auf die Beleuchtung.',
+      rShoe: 'Schuhe müssen abgegeben werden. Ich habe die <strong>Schuhabgabe</strong> markiert.',
+      rHowdah: 'Der <strong>Goldene Howdah</strong> wiegt ca. 750 kg (~80 kg reines Gold).',
+      rLight: 'Täglich: 10–17:30 Uhr. Beleuchtung: So 19–20 Uhr. Ton & Licht: Mo–Sa 19–19:45 Uhr.',
+      rTicket: 'Erwachsene (IN) ₹120 · Kinder ₹70 · Ausländer ₹1.000 · Studenten ₹30 · Show ₹100/₹50.',
+      rRule: 'Schuhe abgeben, kein Fotografieren innen, Taschen in Garderobe, keine Drohnen.',
+      rDurbar: 'Öffne <strong>Diwan-e-Aam (Durbar-Halle)</strong> mit 155 Fuß Kolonnade.',
+      rWc: 'Besuchertoiletten befinden sich nahe der Südwiese.',
+      rDefault: '1912 von Henry Irwin im indo-sarazenischen Stil erbaut. Fragen Sie nach Toren, Tickets, Shows oder Regeln!',
+    },
+    sync: {
+      title: 'Offizieller Live-Sync & SQL',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'Jetzt syncen',
+      defaultMsg: 'Mit mysorepalace.karnataka.gov.in verbunden · SQLite bereit.',
+    },
+    poiCat: { gate: 'Tor', attraction: 'Saal', facility: 'Service' },
+  },
+  es: {
+    sqlSync: 'Sync SQL',
+    askAi: 'Royal AI',
+    switchUser: 'Cambiar',
+    exp: {
+      eyebrow: 'Guía Patrimonial Audio y Texto',
+      title: 'Explorar el Palacio',
+      speed: 'Velocidad',
+      mp3Ready: 'Audio MP3 Nativo Offline Listo',
+      mp3Note: 'Los 63 archivos MP3 nativos (9 idiomas) están incluidos para escuchar sin conexión.',
+      play: 'Reproducir',
+      pause: 'Pausa',
+      resume: 'Reanudar',
+      readScript: 'Leer texto',
+      hideScript: 'Ocultar',
+      locateMap: 'Ver en mapa',
+      narrating: 'Narrando',
+      paused: 'En pausa',
+      credits: 'Fotos: Wikimedia Commons (CC BY-SA 3.0 / 4.0)',
+      eras: {
+        gombe_thotti: '1912 · Planta Baja',
+        kalyana_mantapa: '1912 · Salón Octogonal',
+        durbar_hall: '1912 · 1.ª Planta',
+        ambavilasa: '1912 · Durbar Privado',
+        golden_howdah: 'Tesoro Real',
+        residential_museum: 'Museo Real',
+        fort_temples: 'Siglos XIV–XIX · Recinto',
+      },
+    },
+    map: {
+      eyebrow: 'Recinto Interactivo y Google Maps',
+      title: 'Mapa en Vivo',
+      openGmaps: 'Abrir Google Maps',
+      mapView: 'Mapa',
+      satView: 'Satélite',
+      useGps: 'Mi GPS',
+      gpsErr: 'GPS no disponible — usando Puerta Sur',
+      mapNote: 'Google Maps carga en vivo con rutas. Sin conexión, usa los botones de arriba.',
+      simOn: 'Simulación: Puerta Sur',
+      simOff: 'Simular GPS Puerta Sur',
+      all: 'Todo',
+      gate: 'Puertas',
+      attraction: 'Salones',
+      facility: 'Servicios',
+      eastLawn: 'Jardín Este',
+      illumLabel: '(Iluminación)',
+      routeHere: 'Ruta aquí',
+      walkGmaps: 'Caminar en Google Maps',
+      streetView: 'Street View',
+      audioGuide: 'Audioguía',
+      wayTitle: 'Ruta a pie',
+      startLabel: 'Inicio',
+      destLabel: 'Destino',
+      showRoute: 'Mostrar ruta',
+      clear: 'Limpiar',
+      distance: 'Distancia',
+      estWalk: 'Tiempo',
+      min: 'min',
+      walkTo: 'Camina hacia',
+      arriveAt: 'Llega a',
+    },
+    ev: {
+      eyebrow: 'Horario en Vivo (IST)',
+      title: 'Shows e Iluminación',
+      clockLbl: 'Hora de Mysuru (IST)',
+      liveNow: 'EN VIVO',
+      opens10: 'ABRE 10:00',
+      sunHol: 'DOM Y FESTIVOS',
+      monSat: 'LUN – SÁB',
+      closesIn: 'Cierra en',
+      opensIn: 'Abre en',
+      endsIn: 'Termina en',
+      nextIn: 'Próximo en',
+      startsIn: 'Empieza en',
+      viewGate: 'Ver puerta en el mapa',
+      cards: {
+        daily: { title: 'Horario Diario', sched: 'Todos los días · 10:00 – 17:30 IST', desc: 'Acceso completo a salones reales y Museo Residencial.' },
+        illum: { title: 'Iluminación del Palacio', sched: 'Dom y Festivos · 19:00 – 20:00 IST', desc: '97.000+ bombillas doradas — acceso gratuito al patio.' },
+        sl: { title: 'Luz y Sonido', sched: 'Lun – Sáb · 19:00 – 19:45 IST', desc: '45 min de historia de 600 años de la dinastía Wadiyar.' },
+      },
+    },
+    pr: {
+      eyebrow: 'Presupuesto y Viajes SQL',
+      title: 'Entradas y Calculadora',
+      locateBtn: 'Ubicar taquillas',
+      addon: 'Extra',
+      estSpend: 'Gasto estimado',
+      reset: 'Reiniciar',
+      emptyHint: 'Pulsa + para calcular.',
+      total: 'Total',
+      visitors: 'visitantes',
+      tripPh: 'Nombre del viaje',
+      saveTrip: 'Guardar',
+      savedTrips: 'Viajes guardados',
+      addOneToast: 'Añade al menos 1 entrada',
+      savedToast: 'Viaje guardado localmente',
+      defaultTrip: 'Visita familiar al palacio',
+    },
+    ru: {
+      eyebrow: 'Normas del Visitante',
+      title: 'Normas del Palacio',
+      shoeBtn: 'Consigna de calzado',
+      all: 'Todas',
+      dos: 'Permitido',
+      donts: 'Prohibido',
+      checklist: 'Lista',
+      reviewed: 'leídas',
+      dosTitle: 'Sí debes hacer',
+      dontsTitle: 'No permitido',
+    },
+    ai: {
+      title: 'Conserje Royal AI',
+      sub: 'Modo Inteligente Offline · Navegación',
+      placeholder: 'Historia o «consigna»...',
+      listening: 'Escuchando… habla claro',
+      stop: 'Detener',
+      opened: 'Abierto',
+      langToast: 'Idioma cambiado',
+      micNeed: 'La voz requiere Chrome, Edge o Safari',
+      stepLangToast: 'Elige tu idioma arriba',
+      rExit: 'Mapa enfocado en <strong>Puerta Jayamarthanda (Salida Este)</strong> — la mejor vista iluminada.',
+      rShoe: 'Hay que dejar el calzado fuera. He marcado la <strong>consigna de calzado</strong>.',
+      rHowdah: 'El <strong>Howdah de oro (Ambari)</strong> pesa ~750 kg (~80 kg de oro puro).',
+      rLight: 'Diario: 10:00–17:30. Iluminación: Dom 19–20 h. Luz y Sonido: Lun–Sáb 19–19:45 h.',
+      rTicket: 'Adulto indio ₹120 · Niño ₹70 · Extranjero ₹1.000 · Estudiante ₹30 · Show ₹100/₹50.',
+      rRule: 'Quítate los zapatos, sin fotos/flash dentro, bolsas en consigna y sin drones.',
+      rDurbar: 'Abriendo <strong>Diwan-e-Aam (Salón Durbar)</strong> con su columnata de 155 pies.',
+      rWc: 'Los baños están cerca del jardín sur.',
+      rDefault: 'Terminado en 1912 por Henry Irwin en estilo indo-sarraceno. ¡Pregunta por puertas, entradas, shows o normas!',
+    },
+    sync: {
+      title: 'Sync Oficial en Vivo y SQL',
+      sub: 'mysorepalace.karnataka.gov.in · SQLite WAL',
+      btn: 'Sincronizar',
+      defaultMsg: 'Conectado a mysorepalace.karnataka.gov.in · SQLite listo.',
+    },
+    poiCat: { gate: 'Puerta', attraction: 'Salón', facility: 'Servicio' },
+  },
+};
+
+const POIS_I18N = {
+  varaha_gate: {
+    en:['Varaha Gate (South Entry)','Main tourist entrance, parking & access to ticket counters.'],
+    kn:['ವರಾಹ ದ್ವಾರ (ದಕ್ಷಿಣ ಪ್ರವೇಶ)','ಮುಖ್ಯ ಪ್ರವಾಸಿ ಪ್ರವೇಶ, ಪಾರ್ಕಿಂಗ್ & ಟಿಕೆಟ್ ಕೌಂಟರ್ ದಾರಿ.'],
+    te:['వరాహ గేట్ (దక్షిణ ప్రవేశం)','ప్రధాన పర్యాటక ప్రవేశం, పార్కింగ్ & టికెట్ కౌంటర్లు.'],
+    ml:['വരാഹ ഗേറ്റ് (തെക്കൻ പ്രവേശനം)','പ്രധാന പ്രവേശനം, പാർക്കിംഗ് & ടിക്കറ്റ് കൗണ്ടർ.'],
+    hi:['वराह गेट (दक्षिणी प्रवेश)','मुख्य पर्यटक प्रवेश, पार्किंग व टिकट काउंटर रास्ता।'],
+    ta:['வராஹ வாயில் (தெற்கு நுழைவு)','முக்கிய சுற்றுலா நுழைவு & டிக்கெட் கவுண்டர்.'],
+    fr:['Porte Varaha (Entrée Sud)','Entrée principale, parking et accès aux guichets.'],
+    de:['Varaha-Tor (Südeingang)','Haupteingang, Parkplatz & Zugang zu den Tickets.'],
+    es:['Puerta Varaha (Entrada Sur)','Entrada principal, aparcamiento y taquillas.'],
+  },
+  jayamarthanda_gate: {
+    en:['Jayamarthanda Gate (East Exit)','Grand ceremonial exit facing East lawns — best illumination view.'],
+    kn:['ಜಯಮಾರ್ತಾಂಡ ದ್ವಾರ (ಪೂರ್ವ ನಿರ್ಗಮನ)','ಪೂರ್ವ ಹುಲ್ಲುಹಾಸಿನ ಎದುರು — ದೀಪಾಲಂಕಾರ ವೀಕ್ಷಣೆಗೆ ಉತ್ತಮ.'],
+    te:['జయమార్తాండ గేట్ (తూర్పు నిష్క్రమణ)','తూర్పు లాన్ ఎదురుగా — దీపాలంకరణకు ఉత్తమ వ్యూ.'],
+    ml:['ജയമാർത്താണ്ഡ ഗേറ്റ് (കിഴക്കൻ വഴി)','ദീപാലങ്കാരം കാണാൻ ഏറ്റവും മികച്ച പ്രവേശന കവാടം.'],
+    hi:['जयमार्तंड गेट (पूर्वी निकास)','पूर्वी लॉन के सामने — रोशनी देखने के लिए सर्वोत्तम स्थान।'],
+    ta:['ஜெயமார்த்தாண்ட வாயில் (கிழக்கு)','கிழக்கு புல்வெளி — விளக்கு அலங்காரத்திற்கு சிறந்தது.'],
+    fr:['Porte Jayamarthanda (Sortie Est)','Sortie face aux pelouses Est — vue idéale illuminée.'],
+    de:['Jayamarthanda-Tor (Ostausgang)','Ausgang zur Ostwiese — bester Blick auf Beleuchtung.'],
+    es:['Puerta Jayamarthanda (Salida Este)','Salida al jardín Este — mejor vista iluminada.'],
+  },
+  balarama_gate: {
+    en:['Balarama Gate (North Gate)','Historic northern Dasara procession gateway.'],
+    kn:['ಬಲರಾಮ ದ್ವಾರ (ಉತ್ತರ ದ್ವಾರ)','ಐತಿಹಾಸಿಕ ಉತ್ತರ ದಸರಾ ಮೆರವಣಿಗೆ ದ್ವಾರ.'],
+    te:['బలరామ గేట్ (ఉత్తర గేట్)','చారిత్రక దసరా ఊరేగింపు ఉత్తర ద్వారం.'],
+    ml:['ബലരാമ ഗേറ്റ് (വടക്കൻ ഗേറ്റ്)','ചരിത്രപ്രസിദ്ധമായ ദസറ ഘോഷയാത്ര കവാടം.'],
+    hi:['बलराम गेट (उत्तरी द्वार)','ऐतिहासिक उत्तरी दशहरा शोभायात्रा द्वार।'],
+    ta:['பலராம வாயில் (வடக்கு)','வரலாற்று தசரா ஊர்வல வடக்கு வாயில்.'],
+    fr:['Porte Balarama (Nord)','Portail historique nord de la procession Dasara.'],
+    de:['Balarama-Tor (Nordtor)','Historisches Nordtor der Dasara-Prozession.'],
+    es:['Puerta Balarama (Norte)','Portal norte histórico de la procesión Dasara.'],
+  },
+  karikallu_gate: {
+    en:['Karikallu Thotti Gate (West)','West heritage portal beside the Fort Temple lane.'],
+    kn:['ಕರಿಕಲ್ಲು ತೊಟ್ಟಿ ದ್ವಾರ (ಪಶ್ಚಿಮ)','ಕೋಟೆ ದೇವಾಲಯದ ಪಕ್ಕದ ಪಶ್ಚಿಮ ದ್ವಾರ.'],
+    te:['కరికల్లు తొట్టి గేట్ (పశ్చిమ)','కోట ఆలయ మార్గం పక్కన పశ్చిమ ద్వారం.'],
+    ml:['കരികല്ലു തൊട്ടി ഗേറ്റ് (പടിഞ്ഞാറ്)','കോട്ട ക്ഷേത്രത്തിന് സമീപമുള്ള പടിഞ്ഞാറൻ കവാടം.'],
+    hi:['करिकल्लू थोटी गेट (पश्चिम)','किला मंदिर गली के पास पश्चिमी विरासत द्वार।'],
+    ta:['கரிகல்லு தொட்டி வாயில் (மேற்கு)','கோட்டை கோவில் அருகே மேற்கு வாயில்.'],
+    fr:['Porte Karikallu Thotti (Ouest)','Portail ouest près des temples du fort.'],
+    de:['Karikallu-Thotti-Tor (West)','Westportal neben den Festungstempeln.'],
+    es:['Puerta Karikallu Thotti (Oeste)','Portal oeste junto a los templos del fuerte.'],
+  },
+  poi_gombe_thotti: {
+    en:['Gombe Thotti','Doll’s Pavilion & ceremonial entrance.'],
+    kn:['ಗೊಂಬೆ ತೊಟ್ಟಿ','ಗೊಂಬೆ ಮಂಟಪ & ಭವ್ಯ ಪ್ರವೇಶ.'],
+    te:['గొంబె తొట్టి','బొమ్మల మండపం & రాజ ప్రవేశం.'],
+    ml:['ഗൊംബെ തൊട്ടി','പാവകളുടെ മണ്ഡപം & പ്രവേശനം.'],
+    hi:['गोम्बे थोटी','गुड़िया मंडप व शाही प्रवेश।'],
+    ta:['கொம்பே தொட்டி','பொம்மை மண்டபம் & நுழைவு.'],
+    fr:['Gombe Thotti','Pavillon des poupées & entrée.'],
+    de:['Gombe Thotti','Puppenpavillon & Eingang.'],
+    es:['Gombe Thotti','Pabellón de las muñecas.'],
+  },
+  poi_kalyana_mantapa: {
+    en:['Kalyana Mantapa','Stained-glass peacock dome wedding hall.'],
+    kn:['ಕಲ್ಯಾಣ ಮಂಟಪ','ನವಿಲು ಗಾಜಿನ ಗುಮ್ಮಟದ ವಿವಾಹ ಮಂಟಪ.'],
+    te:['కల్యాణ మండపం','నెమలి గాజు గోపుర వివాహ మందిరం.'],
+    ml:['കല്യാണ മണ്ഡപം','മയിൽ ഗ്ലാസ് ഡോം വിവാഹ ഹാൾ.'],
+    hi:['कल्याण मंडप','मोर के काँच गुंबद वाला विवाह हॉल।'],
+    ta:['கல்யாண மண்டபம்','மயில் கண்ணாடி குவிமாட மண்டபம்.'],
+    fr:['Kalyana Mantapa','Salle des mariages au vitrail de paon.'],
+    de:['Kalyana Mantapa','Hochzeitssaal mit Pfauen-Glaskuppel.'],
+    es:['Kalyana Mantapa','Salón con vitral de pavo real.'],
+  },
+  poi_durbar_hall: {
+    en:['Diwan-e-Aam (Durbar Hall)','155-ft colonnaded public audience terrace.'],
+    kn:['ದಿವಾನ್-ಎ-ಆಮ್ (ದರ್ಬಾರ್ ಹಾಲ್)','155 ಅಡಿ ಕಂಬಗಳ ಸಾರ್ವಜನಿಕ ಸಭಾಂಗಣ.'],
+    te:['దివాన్-ఎ-ఆమ్ (దర్బార్ హాల్)','155 అడుగుల ప్రజల దర్బార్ మందిరం.'],
+    ml:['ദിവാൻ-ഇ-ആം (ദർബാർ ഹാൾ)','155 അടി നീളമുള്ള പൊതു ദർബാർ ഹാൾ.'],
+    hi:['दीवान-ए-आम (दरबार हॉल)','155 फुट लंबा स्तंभयुक्त दरबार हॉल।'],
+    ta:['திவான்-இ-ஆம் (தர்பார் ஹால்)','155 அடி தூண்கள் கொண்ட தர்பார் மண்டபம்.'],
+    fr:['Diwan-e-Aam (Durbar Hall)','Terrasse d’audience publique de 155 pieds.'],
+    de:['Diwan-e-Aam (Durbar-Halle)','155 Fuß lange Säulenhalle.'],
+    es:['Diwan-e-Aam (Salón Durbar)','Galería pública de 155 pies.'],
+  },
+  poi_ambavilasa: {
+    en:['Ambavilasa (Private Durbar)','Silver doors & gemstone marble floor.'],
+    kn:['ಅಂಬಾವಿಲಾಸ (ಖಾಸಗಿ ದರ್ಬಾರ್)','ಬೆಳ್ಳಿ ಬಾಗಿಲು & ರತ್ನಖಚಿತ ನೆಲಹಾಸು.'],
+    te:['అంబావిలాస (ప్రైవేట్ దర్బార్)','వెండి తలుపులు & పాలరాతి నేల.'],
+    ml:['അംബാവിലാസ (പ്രൈവറ്റ് ദർബാർ)','വെള്ളി വാതിലുകളും മാർബിൾ നിലവും.'],
+    hi:['अंबाविलास (निजी दरबार)','चाँदी के द्वार व संगमरमर का फ़र्श।'],
+    ta:['அம்பாவிலாஸ் (தனி தர்பார்)','வெள்ளி கதவுகள் & பளிங்கு தரை.'],
+    fr:['Ambavilasa (Durbar Privé)','Portes d’argent et sol en marbre.'],
+    de:['Ambavilasa (Privater Durbar)','Silbertüren & Marmorboden.'],
+    es:['Ambavilasa (Durbar Privado)','Puertas de plata y suelo de mármol.'],
+  },
+  poi_golden_howdah: {
+    en:['Golden Howdah Wing','750-kg Chinnada Ambari display.'],
+    kn:['ಚಿನ್ನದ ಅಂಬಾರಿ ವಿಭಾಗ','750 ಕೆಜಿ ಚಿನ್ನದ ಅಂಬಾರಿ ಪ್ರದರ್ಶನ.'],
+    te:['బంగారు అంబారీ విభాగం','750 కిలోల చిన్నద అంబారీ ప్రదర్శన.'],
+    ml:['സ്വർണ്ണ അമ്പാരി വിഭാഗം','750 കിലോ സ്വർണ്ണ അമ്പാരി പ്രദർശനം.'],
+    hi:['स्वर्ण हौदा कक्ष','750 किग्रा चिन्नदा अंबारी प्रदर्शनी।'],
+    ta:['தங்க அம்பாரி பிரிவு','750 கிலோ தங்க அம்பாரி காட்சி.'],
+    fr:['Aile du Howdah d’Or','Exposition du Chinnada Ambari (750 kg).'],
+    de:['Goldener-Howdah-Flügel','750 kg schwerer Chinnada Ambari.'],
+    es:['Ala del Howdah de Oro','Exhibición Chinnada Ambari (750 kg).'],
+  },
+  poi_residential_museum: {
+    en:['Residential Museum','Wadiyar silk robes, swords & archives.'],
+    kn:['ವಾಸಸ್ಥಾನ ವಸ್ತುಸಂಗ್ರಹಾಲಯ','ಒಡೆಯರ್ ರೇಷ್ಮೆ ವಸ್ತ್ರ, ಖಡ್ಗ & ದಾಖಲೆಗಳು.'],
+    te:['రెసిడెన్షియల్ మ్యూజియం','వడయార్ వస్త్రాలు, కత్తులు & ఆర్కైవ్స్.'],
+    ml:['റെസിഡൻഷ്യൽ മ്യൂസിയം','വഡയാർ വസ്ത്രങ്ങൾ, വാളുകൾ & രേഖകൾ.'],
+    hi:['आवासीय संग्रहालय','वाडियार वस्त्र, तलवारें व अभिलेखागार।'],
+    ta:['குடியிருப்பு அருங்காட்சியகம்','உடையார் உடைகள், வாள்கள் & ஆவணங்கள்.'],
+    fr:['Musée Résidentiel','Tenues en soie, épées & archives Wadiyar.'],
+    de:['Residenzmuseum','Seidengewänder, Schwerter & Archive.'],
+    es:['Museo Residencial','Túnicas de seda, espadas y archivos.'],
+  },
+  poi_fort_temples: {
+    en:['Fort Temples (12 Shrines)','Someshwara & Shwetha Varahaswamy shrines.'],
+    kn:['ಕೋಟೆ ದೇವಾಲಯಗಳು (12 ಗುಡಿಗಳು)','ಸೋಮೇಶ್ವರ & ಶ್ವೇತ ವರಾಹಸ್ವಾಮಿ ದೇವಾಲಯಗಳು.'],
+    te:['కోట ఆలయాలు (12 ఆలయాలు)','సోమేశ్వర & శ్వేత వరాహస్వామి ఆలయాలు.'],
+    ml:['കോട്ട ക്ഷേത്രങ്ങൾ (12 ക്ഷേത്രങ്ങൾ)','സോമേശ്വര, ശ്വേത വരാഹസ്വാമി ക്ഷേത്രങ്ങൾ.'],
+    hi:['किला मंदिर (12 मंदिर)','सोमेश्वर व श्वेत वराहस्वामी मंदिर।'],
+    ta:['கோட்டை கோவில்கள் (12)','சோமேஸ்வரர் & வராகசுவாமி கோவில்கள்.'],
+    fr:['Temples du Fort (12 Sanctuaires)','Sanctuaires Someshwara et Varahaswamy.'],
+    de:['Festungstempel (12 Schreine)','Someshwara & Shwetha Varahaswamy.'],
+    es:['Templos del Fuerte (12)','Santuarios Someshwara y Varahaswamy.'],
+  },
+  ticket_counter: {
+    en:['Ticket Counters','Indian, Child, Student & Foreign entry tickets.'],
+    kn:['ಟಿಕೆಟ್ ಕೌಂಟರ್‌ಗಳು','ಭಾರತೀಯ, ಮಕ್ಕಳು, ವಿದ್ಯಾರ್ಥಿ & ವಿದೇಶಿ ಟಿಕೆಟ್‌ಗಳು.'],
+    te:['టికెట్ కౌంటర్లు','భారతీయ, పిల్లల, విద్యార్థి & విదేశీ టికెట్లు.'],
+    ml:['ടിക്കറ്റ് കൗണ്ടറുകൾ','എല്ലാ തരം പ്രവേശന ടിക്കറ്റുകളും.'],
+    hi:['टिकट काउंटर','भारतीय, बाल, छात्र व विदेशी प्रवेश टिकट।'],
+    ta:['டிக்கெட் கவுண்டர்கள்','அனைத்து நுழைவு டிக்கெட்டுகளும்.'],
+    fr:['Guichets Billetterie','Billets adulte, enfant, étudiant & étranger.'],
+    de:['Ticketschalter','Eintrittskarten für alle Besucher.'],
+    es:['Taquillas','Entradas para todos los visitantes.'],
+  },
+  shoe_stand: {
+    en:['Mandatory Shoe Stand','Free token-based footwear deposit before entry.'],
+    kn:['ಕಡ್ಡಾಯ ಪಾದರಕ್ಷೆ ನಿಲ್ದಾಣ','ಉಚಿತ ಟೋಕನ್ ಆಧಾರಿತ ಪಾದರಕ್ಷೆ ಸಂಗ್ರಹ.'],
+    te:['తప్పనిసరి చెప్పుల స్టాండ్','ఉచిత టోకెన్ ఆధారిత చెప్పుల భద్రత.'],
+    ml:['ഷൂ സ്റ്റാൻഡ് (നിർബന്ധം)','സൗജന്യ ടോക്കൺ ചെരുപ്പ് സൂക്ഷിപ്പ്.'],
+    hi:['अनिवार्य जूता स्टैंड','प्रवेश से पहले नि:शुल्क टोकन जूता जमा।'],
+    ta:['கட்டாய காலணி வைப்பிடம்','இலவச டோக்கன் காலணி பாதுகாப்பு.'],
+    fr:['Consigne Chaussures','Dépôt gratuit par jeton avant l’entrée.'],
+    de:['Schuhabgabe (Pflicht)','Kostenlose Abgabe mit Marke vor Eintritt.'],
+    es:['Consigna de Calzado','Depósito gratuito con ficha antes de entrar.'],
+  },
+  cloakroom: {
+    en:['Cloakroom & Camera Deposit','Store large bags, tripods & DSLR cameras.'],
+    kn:['ಕ್ಲೋಕ್‌ರೂಮ್ & ಕ್ಯಾಮೆರಾ ಸಂಗ್ರಹ','ದೊಡ್ಡ ಬ್ಯಾಗ್, ಟ್ರೈಪಾಡ್ & ಕ್ಯಾಮೆರಾ ಇಡಿ.'],
+    te:['క్లోక్‌రూమ్ & కెమెరా డిపాజిట్','పెద్ద బ్యాగ్స్, ట్రైపాడ్ & కెమెరాలు ఇక్కడ ఉంచండి.'],
+    ml:['ക്ലോക്ക്‌റൂം & ക്യാമറ','വലിയ ബാഗുകളും ക്യാമറകളും സൂക്ഷിക്കുക.'],
+    hi:['क्लोकरूम व कैमरा जमा','बड़े बैग, ट्राइपॉड व DSLR कैमरा जमा करें।'],
+    ta:['உடைமை & கேமரா அறை','பெரிய பைகள் & கேமராக்கள் வைக்க.'],
+    fr:['Vestiaire & Appareils Photo','Sacs, trépieds et reflex à déposer.'],
+    de:['Garderobe & Kameradepot','Große Taschen, Stative & Kameras abgeben.'],
+    es:['Consigna y Cámaras','Guarda mochilas, trípodes y cámaras.'],
+  },
+  restrooms: {
+    en:['Visitor Restrooms','Clean washrooms near South courtyard.'],
+    kn:['ಪ್ರವಾಸಿ ಶೌಚಾಲಯಗಳು','ದಕ್ಷಿಣ ಅಂಗಳದ ಹತ್ತಿರ ಶುಚಿಯಾದ ಶೌಚಾಲಯ.'],
+    te:['సందర్శకుల విశ్రాంతి గదులు','దక్షిణ ప్రాంగణం దగ్గర శుభ్రమైన టాయిలెట్లు.'],
+    ml:['സന്ദർശക ടോയ്‌ലറ്റുകൾ','തെക്കൻ മുറ്റത്തിന് സമീപം ടോയ്‌ലറ്റുകൾ.'],
+    hi:['आगंतुक शौचालय','दक्षिणी प्रांगण के पास स्वच्छ वॉशरूम।'],
+    ta:['பார்வையாளர் கழிப்பறை','தெற்கு முற்றம் அருகில் கழிப்பறை.'],
+    fr:['Toilettes Visiteurs','Sanitaires propres près de la cour Sud.'],
+    de:['Besuchertoiletten','Saubere WCs nahe dem Südhof.'],
+    es:['Baños de Visitantes','Aseos limpios junto al patio sur.'],
+  },
+  drinking_water: {
+    en:['Drinking Water Kiosk','Chilled RO drinking water fountain.'],
+    kn:['ಕುಡಿಯುವ ನೀರಿನ ವ್ಯವಸ್ಥೆ','ತಂಪಾದ ಶುದ್ಧ RO ಕುಡಿಯುವ ನೀರು.'],
+    te:['త్రాగునీటి కేంద్రం','చల్లని RO త్రాగునీరు.'],
+    ml:['കുടിവെള്ള കേന്ദ്രം','തണുത്ത ശുദ്ധജല RO ഫൗണ്ടൻ.'],
+    hi:['पेयजल केंद्र','ठंडा शुद्ध RO पीने का पानी।'],
+    ta:['குடிநீர் நிலையம்','குளிர்ந்த RO குடிநீர்.'],
+    fr:['Fontaine d’Eau Potable','Eau fraîche purifiée (RO).'],
+    de:['Trinkwasserstation','Gekühltes RO-Trinkwasser.'],
+    es:['Fuente de Agua Potable','Agua fría purificada (RO).'],
+  },
+  wheelchair_access: {
+    en:['Wheelchair Ramp & Help','Barrier-free ramp & loaner wheelchairs.'],
+    kn:['ವೀಲ್‌ಚೇರ್ ರಾಂಪ್ & ಸಹಾಯ','ಅಡೆತಡೆಯಿಲ್ಲದ ರಾಂಪ್ & ಉಚಿತ ವೀಲ್‌ಚೇರ್.'],
+    te:['వీల్‌చైర్ ర్యాంప్ & సహాయం','ర్యాంప్ మరియు అద్దె వీల్‌చైర్లు.'],
+    ml:['വീൽചെയർ റാമ്പ് & സഹായം','റാമ്പും സൗജന്യ വീൽചെയറുകളും.'],
+    hi:['व्हीलचेयर रैंप व सहायता','सुलभ रैंप और नि:शुल्क व्हीलचेयर।'],
+    ta:['சக்கர நாற்காலி வசதி','தடையற்ற சாய்வுதளம் & உதவி.'],
+    fr:['Accès Fauteuil Roulant','Rampe accessible et fauteuils en prêt.'],
+    de:['Rollstuhlrampe & Hilfe','Barrierefreie Rampe & Leihrollstühle.'],
+    es:['Rampa para Silla de Ruedas','Acceso sin barreras y sillas en préstamo.'],
+  },
+};
+
+const TICKETS_I18N = {
+  adult: {
+    en:['Indian Adults','Ages 13+ · Full interior entry'],
+    kn:['ಭಾರತೀಯ ವಯಸ್ಕರು','13+ ವರ್ಷ · ಪೂರ್ಣ ಒಳಾಂಗಣ ಪ್ರವೇಶ'],
+    te:['భారతీయ పెద్దలు','13+ ఏళ్లు · పూర్తి లోపలి ప్రవేశం'],
+    ml:['ഇന്ത്യൻ മുതിർന്നവർ','13+ വയസ്സ് · മുഴുവൻ പ്രവേശനം'],
+    hi:['भारतीय वयस्क','13+ वर्ष · पूर्ण आंतरिक प्रवेश'],
+    ta:['இந்திய பெரியவர்கள்','13+ வயது · முழு உள்ளரங்க அணுகல்'],
+    fr:['Adultes Indiens','13+ ans · Accès complet'],
+    de:['Erwachsene (Indien)','Ab 13 J. · Voller Eintritt'],
+    es:['Adultos Indios','13+ años · Acceso completo'],
+  },
+  child: {
+    en:['Children (7–12 yrs)','Under 7 years enter free'],
+    kn:['ಮಕ್ಕಳು (7–12 ವರ್ಷ)','7 ವರ್ಷದೊಳಗಿನವರಿಗೆ ಉಚಿತ'],
+    te:['పిల్లలు (7–12 ఏళ్లు)','7 ఏళ్ల లోపు ఉచిత ప్రవేశం'],
+    ml:['കുട്ടികൾ (7–12 വയസ്സ്)','7 വയസ്സിന് താഴെ സൗജന്യം'],
+    hi:['बच्चे (7–12 वर्ष)','7 वर्ष से कम नि:शुल्क'],
+    ta:['குழந்தைகள் (7–12)','7 வயதிற்குட்பட்டோர் இலவசம்'],
+    fr:['Enfants (7–12 ans)','Gratuit moins de 7 ans'],
+    de:['Kinder (7–12 Jahre)','Unter 7 Jahren frei'],
+    es:['Niños (7–12 años)','Menores de 7 años gratis'],
+  },
+  foreign: {
+    en:['Foreign Tourists','Full interior entry'],
+    kn:['ವಿದೇಶಿ ಪ್ರವಾಸಿಗರು','ಪೂರ್ಣ ಒಳಾಂಗಣ ಪ್ರವೇಶ'],
+    te:['విదేశీ పర్యాటకులు','పూర్తి లోపలి ప్రవేశం'],
+    ml:['വിദേശ സഞ്ചാരികൾ','മുഴുവൻ പ്രവേശനം'],
+    hi:['विदेशी पर्यटक','पूर्ण आंतरिक प्रवेश'],
+    ta:['வெளிநாட்டு சுற்றுலாப் பயணிகள்','முழு உள்ளரங்க அணுகல்'],
+    fr:['Touristes Étrangers','Accès complet intérieur'],
+    de:['Ausländische Gäste','Voller Eintritt'],
+    es:['Turistas Extranjeros','Acceso completo interior'],
+  },
+  student: {
+    en:['Students (Valid ID)','School / college ID required'],
+    kn:['ವಿದ್ಯಾರ್ಥಿಗಳು (ID ಸಹಿತ)','ಶಾಲಾ / ಕಾಲೇಜು ಗುರುತಿನ ಚೀಟಿ ಕಡ್ಡಾಯ'],
+    te:['విద్యార్థులు (గుర్తింపు కార్డు)','పాఠశాల / కళాశాల ID తప్పనిసరి'],
+    ml:['വിദ്യാർത്ഥികൾ (ID)','സ്കൂൾ / കോളേജ് ID നിർബന്ധം'],
+    hi:['छात्र (वैध आईडी)','स्कूल / कॉलेज आईडी आवश्यक'],
+    ta:['மாணவர்கள் (அடையாள அட்டை)','பள்ளி / கல்லூரி ID தேவை'],
+    fr:['Étudiants (Carte valide)','Carte scolaire / étudiante requise'],
+    de:['Studenten (Ausweis)','Schul-/Studentenausweis nötig'],
+    es:['Estudiantes (ID válido)','Carné escolar o universitario'],
+  },
+  sl_adult: {
+    en:['Sound & Light Show (Adult)','Mon–Sat · 7:00–7:45 PM IST'],
+    kn:['ಧ್ವನಿ ಮತ್ತು ಬೆಳಕು (ವಯಸ್ಕರು)','ಸೋಮ–ಶನಿ · ಸಂಜೆ 7:00–7:45 IST'],
+    te:['సౌండ్ & లైట్ షో (పెద్దలు)','సోమ–శని · సా 7:00–7:45 IST'],
+    ml:['സൗണ്ട് & ലൈറ്റ് (മുതിർന്നവർ)','തിങ്കൾ–ശനി · 7:00–7:45 PM IST'],
+    hi:['साउंड एंड लाइट (वयस्क)','सोम–शनि · शाम 7:00–7:45 IST'],
+    ta:['ஒலி & ஒளி (பெரியவர்)','திங்கள்–சனி · 7:00–7:45 PM IST'],
+    fr:['Son & Lumière (Adulte)','Lun–Sam · 19h00–19h45 IST'],
+    de:['Ton & Licht (Erwachsene)','Mo–Sa · 19:00–19:45 Uhr IST'],
+    es:['Luz y Sonido (Adulto)','Lun–Sáb · 19:00–19:45 IST'],
+  },
+  sl_child: {
+    en:['Sound & Light Show (Child)','Ages 7–12 evening show'],
+    kn:['ಧ್ವನಿ ಮತ್ತು ಬೆಳಕು (ಮಕ್ಕಳು)','7–12 ವರ್ಷ ಸಂಜೆ ಪ್ರದರ್ಶನ'],
+    te:['సౌండ్ & లైట్ షో (పిల్లలు)','7–12 ఏళ్ల సాయంత్రం షో'],
+    ml:['സൗണ്ട് & ലൈറ്റ് (കുട്ടികൾ)','7–12 വയസ്സ് സായാഹ്ന ഷോ'],
+    hi:['साउंड एंड लाइट (बच्चे)','7–12 वर्ष संध्या शो'],
+    ta:['ஒலி & ஒளி (குழந்தை)','7–12 வயது மாலைக் காட்சி'],
+    fr:['Son & Lumière (Enfant)','7–12 ans spectacle du soir'],
+    de:['Ton & Licht (Kind)','7–12 Jahre Abendshow'],
+    es:['Luz y Sonido (Niño)','7–12 años show nocturno'],
+  },
+};
+
+const RULES_I18N = {
+  r1: {
+    en:['Deposit Footwear at Official Shoe Stand','Strictly no shoes inside palace halls. Keep your token safe.'],
+    kn:['ಅಧಿಕೃತ ನಿಲ್ದಾಣದಲ್ಲಿ ಪಾದರಕ್ಷೆ ಬಿಡಿ','ಒಳಗೆ ಶೂ ನಿಷೇಧ. ಟೋಕನ್ ಸುರಕ್ಷಿತವಾಗಿಡಿ.'],
+    te:['అధికారిక స్టాండ్‌లో చెప్పులు ఉంచండి','లోపలికి చెప్పులు అనుమతించరు. టోకెన్ జాగ్రత్త.'],
+    ml:['ഷൂ സ്റ്റാൻഡിൽ ചെരുപ്പ് ഏൽപ്പിക്കുക','അകത്ത് ചെരുപ്പ് നിരോധനം. ടോക്കൺ സൂക്ഷിക്കുക.'],
+    hi:['आधिकारिक स्टैंड पर जूते जमा करें','हॉल के अंदर जूते वर्जित हैं। टोकन संभालकर रखें।'],
+    ta:['காலணி வைப்பிடத்தில் காலணிகளை விடவும்','உள்ளே காலணி தடை. டோக்கனை பாதுகாக்கவும்.'],
+    fr:['Déposez vos chaussures à la consigne','Chaussures interdites dedans. Gardez votre jeton.'],
+    de:['Schuhe an der Abgabe hinterlegen','Im Palast verboten. Marke gut aufbewahren.'],
+    es:['Deja el calzado en la consigna','Prohibido entrar con zapatos. Guarda tu ficha.'],
+  },
+  r2: {
+    en:['Dress Modestly & Comfortably','Ideal for sacred temples and warm courtyard walkways.'],
+    kn:['ಸಭ್ಯ ಮತ್ತು ಆರಾಮದಾಯಕ ಉಡುಪು ಧರಿಸಿ','ದೇವಾಲಯಗಳು ಮತ್ತು ಅಂಗಳದ ನಡಿಗೆಗೆ ಉತ್ತಮ.'],
+    te:['సౌకర్యవంతమైన & సాంప్రదాయ దుస్తులు ధరించండి','ఆలయాలు & ప్రాంగణ నడకకు అనుకూలం.'],
+    ml:['മാന്യവും സുഖകരവുമായ വസ്ത്രം ധരിക്കുക','ക്ഷേത്രങ്ങൾക്കും നടപ്പാതയ്ക്കും അനുയോജ്യം.'],
+    hi:['शालीन और आरामदायक कपड़े पहनें','मंदिरों और प्रांगण में चलने के लिए उपयुक्त।'],
+    ta:['அடக்கமான, வசதியான ஆடை அணியுங்கள்','கோவில்களுக்கும் நடப்பதற்கும் சிறந்தது.'],
+    fr:['Tenue modeste et confortable','Idéal pour les temples et les cours.'],
+    de:['Angemessene, bequeme Kleidung','Ideal für Tempel und Innenhöfe.'],
+    es:['Viste de forma modesta y cómoda','Ideal para los templos y patios.'],
+  },
+  r3: {
+    en:['Use Drinking Water & Sun Protection','Free RO water kiosks are marked on the Live Map.'],
+    kn:['ಕುಡಿಯುವ ನೀರು & ಬಿಸಿಲಿನ ರಕ್ಷಣೆ ಬಳಸಿ','ಉಚಿತ RO ನೀರಿನ ಕೇಂದ್ರಗಳು ನಕ್ಷೆಯಲ್ಲಿವೆ.'],
+    te:['త్రాగునీరు & ఎండ నుండి రక్షణ పొందండి','ఉచిత RO నీటి కేంద్రాలు మ్యాప్‌లో ఉన్నాయి.'],
+    ml:['കുടിവെള്ളവും വെയിലിൽ നിന്ന് രക്ഷയും','സൗജന്യ RO ജലം മാപ്പിലുണ്ട്.'],
+    hi:['पेयजल व धूप से बचाव का ध्यान रखें','नि:शुल्क RO पानी मैप पर चिह्नित है।'],
+    ta:['குடிநீர் & வெயில் பாதுகாப்பு','இலவச RO நீர் வரைபடத்தில் உள்ளது.'],
+    fr:['Eau potable & protection solaire','Fontaines RO gratuites sur la carte.'],
+    de:['Trinkwasser & Sonnenschutz nutzen','Kostenlose RO-Stationen auf der Karte.'],
+    es:['Agua potable y protección solar','Fuentes RO gratis en el mapa.'],
+  },
+  r4: {
+    en:['Keep Tickets & Student IDs Ready','Checked at both the outer gate and Gombe Thotti porch.'],
+    kn:['ಟಿಕೆಟ್ & ವಿದ್ಯಾರ್ಥಿ ID ಸಿದ್ಧವಿಡಿ','ಹೊರಗಿನ ದ್ವಾರ ಮತ್ತು ಗೊಂಬೆ ತೊಟ್ಟಿಯಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತಾರೆ.'],
+    te:['టికెట్లు & విద్యార్థి ID సిద్ధంగా ఉంచండి','గేటు వద్ద & గొంబె తొట్టి వద్ద తనిఖీ చేస్తారు.'],
+    ml:['ടിക്കറ്റും ID കാർഡും കയ്യിൽ വയ്ക്കുക','ഗേറ്റിലും ഗൊംബെ തൊട്ടിയിലും പരിശോധിക്കും.'],
+    hi:['टिकट व छात्र आईडी तैयार रखें','बाहरी गेट और गोम्बे थोटी पर जाँच होती है।'],
+    ta:['டிக்கெட் & மாணவர் ID தயாராக வை','வாயில் & கொம்பே தொட்டியில் சரிபார்க்கப்படும்.'],
+    fr:['Gardez billets & cartes étudiantes','Vérifiés à la porte et à Gombe Thotti.'],
+    de:['Tickets & Ausweise bereithalten','Kontrolle am Tor und an Gombe Thotti.'],
+    es:['Ten entradas y carnés a mano','Se revisan en la puerta y Gombe Thotti.'],
+  },
+  r5: {
+    en:['Use Wheelchair Ramps','Loaner wheelchairs & barrier-free ramps near ground floor.'],
+    kn:['ವೀಲ್‌ಚೇರ್ ರಾಂಪ್ ಬಳಸಿ','ನೆಲ ಮಹಡಿಯಲ್ಲಿ ಉಚಿತ ವೀಲ್‌ಚೇರ್ ಲಭ್ಯವಿದೆ.'],
+    te:['వీల్‌చైర్ ర్యాంపులను ఉపయోగించండి','గ్రౌండ్ ఫ్లోర్‌లో ఉచిత వీల్‌చైర్లు ఉన్నాయి.'],
+    ml:['വീൽചെയർ റാമ്പ് ഉപയോഗിക്കുക','താഴത്തെ നിലയിൽ വീൽചെയറുകൾ ലഭ്യമാണ്.'],
+    hi:['व्हीलचेयर रैंप का उपयोग करें','भूतल पर सुगम रैंप व व्हीलचेयर उपलब्ध हैं।'],
+    ta:['சக்கர நாற்காலி சாய்வுதளம் பயன்படுத்துக','தரைத்தளத்தில் உதவி வசதி உள்ளது.'],
+    fr:['Utilisez les rampes accessibles','Fauteuils en prêt au rez-de-chaussée.'],
+    de:['Rollstuhlrampen nutzen','Leihrollstühle im Erdgeschoss.'],
+    es:['Usa las rampas accesibles','Sillas en préstamo en planta baja.'],
+  },
+  r6: {
+    en:['No Indoor Photography, Flash, or Tripods','Deposit cameras at Cloakroom. Outer courtyard photos allowed.'],
+    kn:['ಒಳಗೆ ಫೋಟೋ, ಫ್ಲ್ಯಾಶ್, ಟ್ರೈಪಾಡ್ ನಿಷೇಧ','ಕ್ಯಾಮೆರಾ ಕ್ಲೋಕ್‌ರೂಮ್‌ನಲ್ಲಿ ಇಡಿ. ಹೊರಗೆ ಫೋಟೋ ತೆಗೆಯಬಹುದು.'],
+    te:['లోపల ఫోటోలు, ఫ్లాష్, ట్రైపాడ్ నిషేధం','కెమెరాలు క్లోక్‌రూమ్‌లో ఉంచండి. బయట అనుమతి.'],
+    ml:['അകത്ത് ഫോട്ടോ, ഫ്ലാഷ്, ട്രൈപോഡ് നിരോധനം','ക്യാമറ ക്ലോക്ക്‌റൂമിൽ വയ്ക്കുക.'],
+    hi:['अंदर फ़ोटोग्राफ़ी, फ़्लैश व ट्राइपॉड मना','कैमरा क्लोकरूम में रखें। बाहर फ़ोटो अनुमति है।'],
+    ta:['உள்ளே புகைப்படம், ஃபிளாஷ் தடை','கேமராவை ஒப்படைக்கவும். வெளியே அனுமதி.'],
+    fr:['Photos, flash et trépieds interdits dedans','Caméras au vestiaire. Cour extérieure autorisée.'],
+    de:['Kein Foto, Blitz oder Stativ innen','Kameras abgeben. Außenhof erlaubt.'],
+    es:['Sin fotos, flash ni trípodes dentro','Cámaras en consigna. Patio permitido.'],
+  },
+  r7: {
+    en:['No Large Backpacks or Luggage Inside','Store helmets, parcels & backpacks securely at Cloakroom.'],
+    kn:['ದೊಡ್ಡ ಬ್ಯಾಗ್, ಲಗೇಜ್ ಒಳಗೆ ನಿಷೇಧ','ಹೆಲ್ಮೆಟ್, ಬ್ಯಾಗ್ ಕ್ಲೋಕ್‌ರೂಮ್‌ನಲ್ಲಿ ಇಡಿ.'],
+    te:['పెద్ద బ్యాగ్స్, లగేజ్ లోపలికి రాదు','హెల్మెట్లు, బ్యాగ్స్ క్లోక్‌రూమ్‌లో ఉంచండి.'],
+    ml:['വലിയ ബാഗുകൾ അകത്ത് അനുവദിക്കില്ല','ക്ലോക്ക്‌റൂമിൽ സുരക്ഷിതമായി സൂക്ഷിക്കുക.'],
+    hi:['बड़े बैग व सामान अंदर वर्जित','हेलमेट व बैग क्लोकरूम में जमा करें।'],
+    ta:['பெரிய பைகள் உள்ளே அனுமதி இல்லை','உடைமைகளை அறையில் பாதுகாப்பாக வை.'],
+    fr:['Grands sacs et bagages interdits','À déposer au vestiaire sécurisé.'],
+    de:['Keine großen Rucksäcke oder Gepäck','Helme & Taschen an der Garderobe.'],
+    es:['Sin mochilas grandes ni equipaje','Guárdalos en la consigna segura.'],
+  },
+  r8: {
+    en:['Strict No-Drone & No-Selfie-Stick Zone','Protected heritage airspace with strict penalties.'],
+    kn:['ಡ್ರೋನ್ & ಸೆಲ್ಫಿ ಸ್ಟಿಕ್ ನಿಷಿದ್ಧ ಪ್ರದೇಶ','ಸಂರಕ್ಷಿತ ಪರಂಪರೆ ವಲಯದಲ್ಲಿ ಕಠಿಣ ದಂಡ.'],
+    te:['డ్రోన్ & సెల్ఫీ స్టిక్ నిషేధ ప్రాంతం','రక్షిత వారసత్వ ప్రాంతం — కఠిన జరిమానా.'],
+    ml:['ഡ്രോൺ & സെൽഫി സ്റ്റിക്ക് നിരോധനം','സംരക്ഷിത മേഖലയിൽ കർശന പിഴ.'],
+    hi:['ड्रोन व सेल्फी स्टिक पूर्णतः वर्जित','संरक्षित विरासत क्षेत्र — कड़ा दंड।'],
+    ta:['ட்ரோன் & செல்ஃபி ஸ்டிக் தடை','பாதுகாக்கப்பட்ட பகுதி — அபராதம்.'],
+    fr:['Zone sans drone ni perche à selfie','Espace protégé sous peine d’amende.'],
+    de:['Drohnen- & Selfiestick-Verbot','Geschützter Bereich mit Strafen.'],
+    es:['Sin drones ni palos selfie','Zona protegida con sanciones.'],
+  },
+  r9: {
+    en:['Do Not Touch Murals or Pillars','Help preserve century-old rosewood & gilded ironwork.'],
+    kn:['ಚಿತ್ರಗಳು ಅಥವಾ ಕಂಬಗಳನ್ನು ಮುಟ್ಟಬೇಡಿ','ಶತಮಾನದ ಹಳೆಯ ಪರಂಪರೆ ರಕ್ಷಿಸಲು ಸಹಕರಿಸಿ.'],
+    te:['చిత్రాలు లేదా స్తంభాలను తాకవద్దు','వందేళ్ల నాటి వారసత్వాన్ని కాపాడండి.'],
+    ml:['ചിത്രങ്ങളിലോ തൂണുകളിലോ തൊടരുത്','പൈതൃക സംരക്ഷണത്തിന് സഹകരിക്കൂ.'],
+    hi:['भित्तिचित्रों या स्तंभों को न छुएँ','शताब्दी पुरानी विरासत को सुरक्षित रखें।'],
+    ta:['ஓவியங்கள், தூண்களைத் தொடாதீர்','பழமையான பாரம்பரியத்தைப் பாதுகாப்போம்.'],
+    fr:['Ne touchez pas les fresques ou piliers','Préservez ces boiseries centenaires.'],
+    de:['Gemälde & Säulen nicht berühren','Helfen Sie, das Erbe zu bewahren.'],
+    es:['No toques murales ni pilares','Ayuda a preservar el patrimonio centenario.'],
+  },
+  r10: {
+    en:['No Entry After 5:30 PM Daytime Closing','Allow at least 90 minutes for a relaxed interior visit.'],
+    kn:['ಸಂಜೆ 5:30ರ ನಂತರ ಹಗಲು ಪ್ರವೇಶವಿಲ್ಲ','ಸಂಪೂರ್ಣ ವೀಕ್ಷಣೆಗೆ ಕನಿಷ್ಠ 90 ನಿಮಿಷ ಮೀಸಲಿಡಿ.'],
+    te:['సా 5:30 తర్వాత పగటి ప్రవేశం ఉండదు','పూర్తి సందర్శనకు కనీసం 90 నిమిషాలు కేటాయించండి.'],
+    ml:['5:30 PM-ന് ശേഷം പ്രവേശനമില്ല','കുറഞ്ഞത് 90 മിനിറ്റ് കാണാൻ മാറ്റിവയ്ക്കൂ.'],
+    hi:['शाम 5:30 बजे के बाद दिन में प्रवेश नहीं','आराम से घूमने के लिए 90 मिनट रखें।'],
+    ta:['மாலை 5:30க்கு பிறகு நுழைவு இல்லை','முழுமையாகக் காண 90 நிமிடங்கள் ஒதுக்குக.'],
+    fr:['Plus d’entrée après 17h30','Prévoyez au moins 90 min de visite.'],
+    de:['Kein Einlass nach 17:30 Uhr','Mind. 90 Min. für die Besichtigung einplanen.'],
+    es:['Sin entrada tras las 17:30','Reserva al menos 90 minutos de visita.'],
+  },
+};
+
+const state = {
+  screen: INITIAL_SCREEN,
+  lang: 'en',
+  name: INITIAL_SCREEN === 'app' ? 'Arjun Rao' : '',
+  email: INITIAL_SCREEN === 'app' ? 'arjun.rao@example.com' : '',
+  error: '',
+  session: INITIAL_SCREEN === 'app' ? { name: 'Arjun Rao', isGuest: false } : null,
+  tab: INITIAL_TAB,
+  activeStep: 0,
+  focusedHall: null,
+  expandedHall: null,
+  playingHall: null,
+  paused: false,
+  rate: 1,
+  mapFilter: 'all',
+  mapType: 'roadmap',
+  liveCoords: null,
+  simSouthGate: true,
+  focusedPoi: null,
+  routeStart: 'varaha_gate',
+  routeEnd: 'poi_durbar_hall',
+  routePath: null,
+  counts: { adult:2, child:0, foreign:0, student:0, sl_adult:0, sl_child:0 },
+  tripLabel: '',
+  savedTrips: [],
+  rulesFilter: 'all',
+  checkedRules: new Set(),
+  syncModalOpen: false,
+  syncMsg: '',
+  chatOpen: false,
+  chatInput: '',
+  messages: [{ role:'assistant', text: COPY.en.aiWelcome }],
+  listening: false,
+  rec: null,
+  toast: '',
+};
+
+function getIST() {
+  const d = new Date(Date.now() + 5.5 * 3600 * 1000);
+  const h = d.getUTCHours(), m = d.getUTCMinutes(), s = d.getUTCSeconds(), dow = d.getUTCDay();
+  const h12 = h % 12 || 12, ap = h >= 12 ? 'PM' : 'AM';
+  const totalSec = h * 3600 + m * 60 + s;
+  return { dow, totalSec, open: totalSec >= 10*3600 && totalSec < 17.5*3600, clock: `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ap}` };
+}
+
+function fmtDur(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return d > 0 ? `${d}d ${h}h ${m}m` : `${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+}
+
+function findRoute(aId, bId) {
+  const byId = Object.fromEntries(POIS.map(p => [p.id, p]));
+  if (!byId[aId] || !byId[bId]) return null;
+  const adj = Object.fromEntries(POIS.map(p => [p.id, []]));
+  EDGES.forEach(([u,v]) => { const w = Math.hypot(byId[u].x-byId[v].x, byId[u].y-byId[v].y); adj[u].push([v,w]); adj[v].push([u,w]); });
+  const dist = {}, prev = {}, unv = new Set(POIS.map(p => p.id));
+  POIS.forEach(p => dist[p.id] = Infinity); dist[aId] = 0;
+  while (unv.size) {
+    let cur = null, best = Infinity;
+    unv.forEach(id => { if (dist[id] < best) { best = dist[id]; cur = id; } });
+    if (!cur || cur === bId) break;
+    unv.delete(cur);
+    adj[cur].forEach(([nb,w]) => { if (unv.has(nb) && best+w < dist[nb]) { dist[nb] = best+w; prev[nb] = cur; } });
+  }
+  const path = []; let c = bId;
+  while (c) { path.unshift(c); if (c === aId) break; c = prev[c]; }
+  if (path[0] !== aId) return null;
+  const meters = Math.max(15, Math.round(dist[bId] * 0.95));
+  return { path, meters, mins: Math.max(1, Math.round(meters / 68)) };
+}
+
+function escHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function loadLS(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function saveLS(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  state.toast = msg;
+  const el = document.getElementById('toast-root');
+  if (el) {
+    el.innerHTML = msg
+      ? `<div class="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-[#2B0202] text-[#F3E5AB] border border-[#D4AF37] px-4 py-2 text-xs font-semibold shadow-xl fade-up">${escHtml(msg)}</div>`
+      : '';
+  }
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    state.toast = '';
+    const tEl = document.getElementById('toast-root');
+    if (tEl) tEl.innerHTML = '';
+  }, 2200);
+}
+
+// Actions
+function submitLogin(e) {
+  e.preventDefault();
+  const val = state.name.trim();
+  if (!val) { state.error = COPY[state.lang].err; render(); return; }
+  state.error = '';
+  state.session = { name: val, email: state.email.trim(), isGuest: false };
+  state.screen = 'app';
+  state.tab = 'home';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function enterGuest() {
+  state.error = '';
+  state.session = { name: 'Royal Guest', email: '', isGuest: true };
+  state.screen = 'app';
+  state.tab = 'home';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function signOut() {
+  stopAudioSilent();
+  state.chatOpen = false;
+  state.syncModalOpen = false;
+  state.session = null;
+  state.screen = 'login';
+  render();
+}
+function tx() { return ALL_TABS_I18N[state.lang] || ALL_TABS_I18N.en; }
+function poiName(p) { return (POIS_I18N[p.id]?.[state.lang]?.[0]) || p.name; }
+function poiDesc(p) { return (POIS_I18N[p.id]?.[state.lang]?.[1]) || p.desc; }
+function poiBadge(p) { return tx().poiCat[p.cat] || p.badge; }
+function tkName(tk) { return (TICKETS_I18N[tk.id]?.[state.lang]?.[0]) || tk.name; }
+function tkNote(tk) { return (TICKETS_I18N[tk.id]?.[state.lang]?.[1]) || tk.note; }
+function ruTitle(r) { return (RULES_I18N[r.id]?.[state.lang]?.[0]) || r.title; }
+function ruDesc(r) { return (RULES_I18N[r.id]?.[state.lang]?.[1]) || r.desc; }
+function hallEra(h) { return tx().exp.eras[h.id] || h.era; }
+
+(() => {
+  const savedLang = loadLS('mphg_lang', 'en');
+  if (LANGS.some(x => x.code === savedLang)) state.lang = savedLang;
+  const savedTrips = loadLS('mphg_trips', null);
+  if (Array.isArray(savedTrips)) state.savedTrips = savedTrips;
+  const savedRules = loadLS('mphg_rules', null);
+  if (Array.isArray(savedRules)) state.checkedRules = new Set(savedRules);
+  state.messages = [{ role:'assistant', text: COPY[state.lang].aiWelcome }];
+})();
+function changeLang(l) {
+  if (!LANGS.some(x => x.code === l)) return;
+  state.lang = l;
+  saveLS('mphg_lang', l);
+  if (state.playingHall) stopAudioSilent();
+  if (state.messages.length === 1 && state.messages[0].role === 'assistant') {
+    state.messages[0].text = COPY[l].aiWelcome;
+  }
+  const activeLang = LANGS.find(x => x.code === l);
+  render();
+  showToast(tx().ai.langToast + ': ' + (activeLang ? activeLang.native : l));
+}
+function navigate(tab, targetId) {
+  state.tab = tab;
+  if (tab === 'explorer') { state.focusedHall = targetId || null; if (targetId) state.expandedHall = targetId; }
+  if (tab === 'map') { state.focusedPoi = targetId || null; if (targetId) state.routeEnd = targetId; }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function stepAction(i) {
+  if (i === 0) { const sel = document.getElementById('lang-select'); if (sel) sel.focus(); showToast(tx().ai.stepLangToast); }
+  if (i === 1) navigate('map');
+  if (i === 2) navigate('explorer', 'gombe_thotti');
+  if (i === 3) navigate('events');
+}
+function selectPoi(id) { state.focusedPoi = id; state.routeEnd = id; state.routePath = null; render(); }
+function useMyGps() {
+  if (!('geolocation' in navigator)) return showToast(tx().map.gpsErr);
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      state.liveCoords = [pos.coords.latitude, pos.coords.longitude];
+      state.simSouthGate = false;
+      render();
+    },
+    () => showToast(tx().map.gpsErr),
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+}
+function calcRoute(a, b) { state.routeStart = a; state.routeEnd = b; state.focusedPoi = b; state.routePath = findRoute(a, b); render(); }
+function adjTicket(id, d) { state.counts[id] = Math.max(0, Math.min(50, (state.counts[id]||0)+d)); render(); }
+function saveTrip() {
+  let total = 0, visitors = 0;
+  TICKETS.forEach(tk => { const q = state.counts[tk.id]||0; total += q*tk.price; if (!tk.addon) visitors += q; });
+  if (total <= 0) return showToast(tx().pr.addOneToast);
+  state.savedTrips.unshift({ id: Date.now(), label: state.tripLabel.trim() || tx().pr.defaultTrip, visitors, total });
+  saveLS('mphg_trips', state.savedTrips);
+  render();
+  showToast(tx().pr.savedToast);
+}
+function deleteTrip(id) { state.savedTrips = state.savedTrips.filter(t => t.id !== id); saveLS('mphg_trips', state.savedTrips); render(); }
+function toggleRule(id) { state.checkedRules.has(id) ? state.checkedRules.delete(id) : state.checkedRules.add(id); saveLS('mphg_rules', Array.from(state.checkedRules)); render(); }
+function runSyncCheck() {
+  state.syncMsg = `✓ ${getIST().clock} IST — ${tx().sync.defaultMsg}`;
+  renderOverlays();
+}
+
+// Audio Player
+let activeAudioEl = null;
+function stopAudioSilent() {
+  if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl.src = ''; activeAudioEl = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  state.playingHall = null; state.paused = false;
+}
+function pickMatchingVoice(locale) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  const exact = voices.find(v => v.lang.toLowerCase() === locale.toLowerCase());
+  if (exact) return exact;
+  const prefix = locale.split('-')[0].toLowerCase();
+  return voices.find(v => v.lang.toLowerCase().startsWith(prefix)) || null;
+}
+function getVoiceAvailability() {
+  if (!('speechSynthesis' in window)) return {};
+  const voices = window.speechSynthesis.getVoices();
+  const out = {};
+  LANGS.forEach(l => {
+    const prefix = l.locale.split('-')[0].toLowerCase();
+    out[l.code] = voices.some(v => v.lang.toLowerCase() === l.locale.toLowerCase() || v.lang.toLowerCase().startsWith(prefix));
+  });
+  return out;
+}
+function playHall(id) {
+  const h = HALLS.find(x => x.id === id);
+  if (!h) return;
+  if (state.playingHall === id) { togglePause(); return; }
+  stopAudioSilent();
+  const activeLang = LANGS.find(l => l.code === state.lang);
+  const locale = activeLang?.locale || 'en-IN';
+  const inlineKey = state.lang + '/' + h.id;
+  const inlineSrc = (typeof INLINE_AUDIO_B64 !== 'undefined' && INLINE_AUDIO_B64[inlineKey])
+    ? ('data:audio/mpeg;base64,' + INLINE_AUDIO_B64[inlineKey])
+    : null;
+  const mp3Url = inlineSrc || ('./audio/' + state.lang + '/' + h.id + '.mp3');
+
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.src = mp3Url;
+  audio.playbackRate = state.rate;
+  activeAudioEl = audio;
+  state.playingHall = id; state.paused = false; state.expandedHall = id;
+
+  let failed = false;
+  const handleFail = (reason) => {
+    if (failed || activeAudioEl !== audio) return;
+    failed = true;
+    activeAudioEl = null;
+    const matched = pickMatchingVoice(locale);
+    if (!matched && state.lang !== 'en') {
+      state.playingHall = null; state.paused = false;
+      showToast('Audio failed (' + (reason || 'media error') + ') for ' + activeLang.native + '.');
+      render();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(h.script[state.lang] || h.script.en);
+    u.lang = locale;
+    u.rate = state.rate;
+    if (matched) u.voice = matched;
+    u.onend = () => { state.playingHall = null; state.paused = false; render(); };
+    window.speechSynthesis.speak(u);
+    render();
+  };
+
+  audio.onended = () => { activeAudioEl = null; state.playingHall = null; state.paused = false; render(); };
+  audio.onerror = () => handleFail('code ' + (audio.error ? audio.error.code : '?'));
+
+  const p = audio.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch((err) => {
+      if (err && err.name === 'AbortError') return;
+      handleFail(err && err.name ? err.name : 'play rejected');
+    });
+  }
+  render();
+}
+function togglePause() {
+  if (!state.playingHall) return;
+  if (activeAudioEl) {
+    if (state.paused) { activeAudioEl.play(); state.paused = false; }
+    else { activeAudioEl.pause(); state.paused = true; }
+    render();
+    return;
+  }
+  if (!('speechSynthesis' in window)) return;
+  if (state.paused) { window.speechSynthesis.resume(); state.paused = false; }
+  else { window.speechSynthesis.pause(); state.paused = true; }
+  render();
+}
+function toggleSpeed() {
+  state.rate = state.rate === 1 ? 1.25 : 1;
+  if (activeAudioEl) { activeAudioEl.playbackRate = state.rate; render(); return; }
+  if (state.playingHall) { const id = state.playingHall; state.playingHall = null; playHall(id); }
+  else render();
+}
+function stopAudio() { stopAudioSilent(); render(); }
+
+// AI Concierge
+function localAi(q) {
+  const l = q.toLowerCase(), a = tx().ai;
+  const byId = Object.fromEntries(POIS.map(p => [p.id, p]));
+  const hallTitle = id => { const h = HALLS.find(x => x.id === id); return h ? (h.title[state.lang] || h.title.en) : id; };
+  if (/exit|ನಿರ್ಗಮನ|నిష్క్రమణ|പുറത്തേക്ക|निकास|வெளியே|sortie|ausgang|salida/.test(l))
+    return { text: a.rExit, nav:{tab:'map',targetId:'jayamarthanda_gate',label:poiName(byId.jayamarthanda_gate)} };
+  if (/shoe|footwear|ಪಾದರಕ್ಷೆ|చెప్పు|ചെരുപ്പ്|जूते|காலணி|chaussure|schuh|calzado/.test(l))
+    return { text: a.rShoe, nav:{tab:'map',targetId:'shoe_stand',label:poiName(byId.shoe_stand)} };
+  if (/howdah|ambari|ಅಂಬಾರಿ|అంబారీ|അമ്പാരി|हौदा|அம்பாரி|\bor\b|\bgold\b|\boro\b/.test(l))
+    return { text: a.rHowdah, nav:{tab:'explorer',targetId:'golden_howdah',label:hallTitle('golden_howdah')} };
+  if (/light|illumin|time|show|ದೀಪ|దీప|ദീപ|रोशनी|விளக்கு|lum|beleucht|luces/.test(l))
+    return { text: a.rLight, nav:{tab:'events',label:COPY[state.lang].nav.events} };
+  if (/ticket|price|cost|ಟಿಕೆಟ್|టికెట్|ടിക്കറ്റ്|टिकट|டிக்கெட்|billet|preis|entrada/.test(l))
+    return { text: a.rTicket, nav:{tab:'pricing',label:COPY[state.lang].nav.pricing} };
+  if (/rule|photo|camera|drone|ನಿಯಮ|నియమ|നിയമ|नियम|விதி|règle|regel|norma/.test(l))
+    return { text: a.rRule, nav:{tab:'rules',label:COPY[state.lang].nav.rules} };
+  if (/durbar|diwan|ದರ್ಬಾರ್|దర్బార్|ദർബാർ|दरबार|தர்பார்/.test(l))
+    return { text: a.rDurbar, nav:{tab:'explorer',targetId:'durbar_hall',label:hallTitle('durbar_hall')} };
+  if (/restroom|toilet|wc|ಶೌಚಾಲಯ|టాయిలెట్|ടോയ്|शौचालय|கழிப்பறை|toilette|baño/.test(l))
+    return { text: a.rWc, nav:{tab:'map',targetId:'restrooms',label:poiName(byId.restrooms)} };
+  return { text: a.rDefault };
+}
+function sendAi(q) {
+  const txt = (q || '').trim();
+  if (!txt) return;
+  state.messages.push({ role:'user', text: escHtml(txt) });
+  const r = localAi(txt);
+  state.messages.push({ role:'assistant', text: r.text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'), nav: r.nav });
+  state.chatInput = '';
+  if (r.nav) {
+    state.tab = r.nav.tab;
+    if (r.nav.tab==='explorer') { state.focusedHall = r.nav.targetId||null; state.expandedHall = r.nav.targetId||null; }
+    if (r.nav.tab==='map') { state.focusedPoi = r.nav.targetId||null; state.routePath = null; if (r.nav.targetId) state.routeEnd = r.nav.targetId; }
+    render();
+  } else {
+    renderOverlays();
+  }
+  setTimeout(() => {
+    const b = document.getElementById('chat-scroll'); if (b) b.scrollTop = b.scrollHeight;
+    const inp = document.getElementById('chat-inp'); if (inp && !state.listening) inp.focus();
+  }, 30);
+}
+function submitChat(e) { e.preventDefault(); sendAi(state.chatInput); }
+function toggleMic() {
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Ctor) return showToast(tx().ai.micNeed);
+  if (state.listening && state.rec) { state.rec.stop(); state.listening = false; renderOverlays(); return; }
+  const rec = new Ctor();
+  rec.lang = LANGS.find(l => l.code === state.lang)?.locale || 'en-IN';
+  rec.interimResults = true;
+  let finalTxt = '';
+  rec.onresult = e => {
+    let interim = '';
+    for (let i=0;i<e.results.length;i++) { const ch = e.results[i][0].transcript; if (e.results[i].isFinal) finalTxt += ch; else interim += ch; }
+    state.chatInput = (finalTxt || interim).trim();
+    const inp = document.getElementById('chat-inp'); if (inp) inp.value = state.chatInput;
+  };
+  rec.onend = () => { state.listening = false; if (finalTxt.trim()) sendAi(finalTxt.trim()); else renderOverlays(); };
+  rec.onerror = () => { state.listening = false; renderOverlays(); };
+  state.rec = rec; state.listening = true; renderOverlays();
+  rec.start();
+}
+
+// Renderers
+function renderLogin() {
+  const c = COPY[state.lang], ist = getIST();
+  return `
+  <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 pattern-lattice">
+    <div class="w-full max-w-xl rounded-3xl bg-[#FAF6F0] border-2 border-[#D4AF37]/65 royal-shadow overflow-hidden fade-up">
+      <div class="relative royal-gradient text-[#FAF6F0] px-6 pt-8 pb-6 text-center overflow-hidden">
+        <div class="absolute inset-0 pattern-lattice opacity-80 pointer-events-none"></div>
+        <div class="absolute top-0 inset-x-0 scallop-bar"></div>
+        <div class="relative flex flex-col items-center">
+          <div class="w-20 h-20 p-1.5 rounded-full border border-[#D4AF37]/45 bg-[#2B0202]/55 mb-3">${LOGO_SVG}</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-[#D4AF37]/40 text-[11px] uppercase tracking-widest text-[#F3E5AB] mb-2">♛ ${c.eyebrow}</div>
+          <h1 class="font-royal text-2xl sm:text-3xl font-bold text-[#F3E5AB] leading-tight">${c.loginTitle}</h1>
+          <p class="text-xs sm:text-sm text-[#FAF6F0]/85 mt-2 max-w-md">${c.loginSub}</p>
+          <div class="mt-3.5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 bg-[#2B0202]/80 border border-[#D4AF37]/45 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full ${ist.open ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}"></span>
+            <span class="text-[#F3E5AB]">${ist.open ? c.open : c.closed}</span>
+            <span class="font-mono text-[#D4AF37] live-clock">${ist.clock} IST</span>
+          </div>
+        </div>
+      </div>
+      <form onsubmit="submitLogin(event)" class="p-5 sm:p-7 space-y-5">
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#4A0404]">🌐 ${c.langLabel}</label>
+          <div class="grid grid-cols-3 gap-2">
+            ${LANGS.map(l => {
+              const sel = state.lang === l.code;
+              return `<button type="button" onclick="changeLang('${l.code}')" class="relative rounded-xl p-2.5 text-center border transition ${sel ? 'bg-[#4A0404] text-[#F3E5AB] border-[#D4AF37] shadow-md' : 'bg-white text-[#1A1A1A] border-[#D4AF37]/40 hover:bg-[#F1E8D8]'}">
+                ${sel ? '<span class="absolute top-1 right-1.5 text-[10px] font-bold text-[#D4AF37]">✓</span>' : ''}
+                <div class="text-sm font-bold">${l.native}</div>
+                <div class="text-[10px] mt-0.5 ${sel ? 'text-[#D4AF37]' : 'text-[#1A1A1A]/55'}">${l.label}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#4A0404] mb-1">${c.nameLabel}</label>
+            <input type="text" value="${escHtml(state.name)}" oninput="state.name=this.value;state.error='';" placeholder="${c.namePh}"
+              class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white border border-[#D4AF37]/50 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#4A0404] mb-1">${c.emailLabel}</label>
+            <input type="text" value="${escHtml(state.email)}" oninput="state.email=this.value;" placeholder="${c.emailPh}"
+              class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white border border-[#D4AF37]/50 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]" />
+          </div>
+        </div>
+        ${state.error ? `<div class="rounded-xl px-3 py-2 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">${state.error}</div>` : ''}
+        <div class="space-y-2.5">
+          <button type="submit" class="w-full gold-gradient text-[#2B0202] font-royal font-bold text-sm sm:text-base py-3 rounded-xl royal-shadow hover:brightness-105 transition">${c.enterBtn} →</button>
+          <button type="button" onclick="enterGuest()" class="w-full rounded-xl py-2.5 text-xs sm:text-sm font-semibold text-[#4A0404] border border-[#D4AF37]/45 hover:bg-[#F1E8D8] transition">${c.guestBtn}</button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+}
+
+function hallImgSrc(id) {
+  return (typeof INLINE_HALL_IMAGES !== 'undefined' && INLINE_HALL_IMAGES[id])
+    ? INLINE_HALL_IMAGES[id]
+    : `./images/halls/${id}.jpg`;
+}
+
+function renderHomeTab() {
+  const c = COPY[state.lang], ist = getIST(), activeLang = LANGS.find(l => l.code === state.lang);
+  const firstName = state.session.name.split(' ')[0];
+  return `
+  <div class="space-y-7 fade-up">
+    <section class="relative overflow-hidden rounded-3xl royal-gradient text-[#FAF6F0] border border-[#D4AF37]/50 royal-shadow">
+      <div class="absolute inset-0 pattern-lattice opacity-80 pointer-events-none"></div>
+      <div class="absolute top-0 inset-x-0 scallop-bar"></div>
+      <div class="relative px-5 py-8 sm:px-10 sm:py-12 flex flex-col lg:flex-row items-center gap-7 lg:gap-10">
+        <div class="flex flex-col items-center shrink-0">
+          <div class="w-28 h-28 p-2 rounded-full border border-[#D4AF37]/45 bg-[#2B0202]/55">${LOGO_SVG}</div>
+          <div class="mt-3 inline-flex items-center gap-2 rounded-full px-3.5 py-1 bg-[#2B0202]/85 border border-[#D4AF37]/50 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full ${ist.open ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}"></span>
+            <span class="text-[#F3E5AB]">${ist.open ? c.open : c.closed}</span>
+            <span class="font-mono text-[#D4AF37] live-clock">${ist.clock} IST</span>
+          </div>
+        </div>
+        <div class="flex-1 text-center lg:text-left space-y-3.5">
+          <div class="flex flex-wrap justify-center lg:justify-start gap-2">
+            <span class="text-sm font-bold text-[#D4AF37]">${c.greeting(firstName)}</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 border border-[#D4AF37]/40 text-[11px] font-semibold text-[#F3E5AB]">🌐 ${activeLang.native} (${activeLang.locale})</span>
+          </div>
+          <h1 class="font-royal text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F3E5AB] leading-tight">${c.app}</h1>
+          <p class="font-royal italic text-base text-[#D4AF37]">“${c.tagline}”</p>
+          <p class="text-sm text-[#FAF6F0]/85 max-w-2xl mx-auto lg:mx-0 leading-relaxed">${c.heroBody}</p>
+          <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-1">
+            <button onclick="navigate('explorer','gombe_thotti')" class="gold-gradient text-[#2B0202] font-bold text-sm px-5 py-2.5 rounded-xl royal-shadow">🎧 ${c.ctaAudio}</button>
+            <button onclick="navigate('map')" class="bg-white/10 border border-[#F3E5AB]/45 text-[#F3E5AB] font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-[#D4AF37]/20">◎ ${c.ctaMap}</button>
+            <button onclick="navigate('events')" class="bg-white/10 border border-[#F3E5AB]/45 text-[#F3E5AB] font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-[#D4AF37]/20">✦ ${c.ctaShows}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="font-royal text-2xl font-bold text-[#4A0404]">${c.guideTitle}</h2>
+        <button onclick="signOut()" class="text-xs font-bold text-[#4A0404] underline hover:text-[#9D7918]">← ${c.signOut} / ${tx().switchUser}</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        ${c.steps.map(([num, title, desc, act], i) => {
+          const sel = state.activeStep === i;
+          return `<div onclick="state.activeStep=${i};render();" class="cursor-pointer rounded-2xl p-5 flex flex-col justify-between transition ${sel ? 'royal-gradient text-[#FAF6F0] border border-[#D4AF37] royal-shadow' : 'card-royal'}">
+            <div>
+              <div class="text-xs font-bold mb-2 ${sel ? 'text-[#D4AF37]' : 'text-[#9D7918]'}">STEP ${num}</div>
+              <h3 class="font-royal text-base font-bold ${sel ? 'text-[#F3E5AB]' : 'text-[#4A0404]'} mb-1.5">${title}</h3>
+              <p class="text-xs leading-relaxed ${sel ? 'text-[#FAF6F0]/85' : 'text-[#1A1A1A]/75'}">${desc}</p>
+            </div>
+            <button onclick="event.stopPropagation();stepAction(${i})" class="mt-4 pt-3 border-t border-[#D4AF37]/25 text-left text-xs font-bold ${sel ? 'text-[#D4AF37]' : 'text-[#4A0404]'}">${act} →</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>
+
+    <div class="scallop-bar"></div>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      ${HALLS.slice(0,3).map(h => `
+        <button onclick="navigate('explorer','${h.id}')" class="group text-left card-royal rounded-2xl overflow-hidden hover:-translate-y-0.5 transition">
+          <div class="relative h-44 p-4 bg-gradient-to-br ${h.grad} text-[#FAF6F0] overflow-hidden flex flex-col justify-end">
+            <img src="${hallImgSrc(h.id)}" alt="${h.title[state.lang] || h.title.en}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1D0202]/90 via-[#2E0202]/40 to-transparent pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="text-[11px] uppercase tracking-wider text-[#F3E5AB]/95 mb-1 drop-shadow">${hallEra(h)} · 🎧 ${h.dur} · ${activeLang.native}</div>
+              <div class="font-royal font-bold text-base text-[#F3E5AB] drop-shadow">${h.title[state.lang] || h.title.en}</div>
+            </div>
+          </div>
+          <div class="p-4 text-xs text-[#1A1A1A]/80 leading-relaxed">${h.desc[state.lang] || h.desc.en}</div>
+        </button>
+      `).join('')}
+    </section>
+  </div>`;
+}
+
+function renderExplorerTab() {
+  const activeLang = LANGS.find(l => l.code === state.lang);
+  const e = tx().exp;
+  return `
+  <div class="space-y-5 fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-widest text-[#9D7918]">${e.eyebrow} · ${activeLang.native} (${activeLang.locale})</div>
+        <h1 class="font-royal text-3xl font-bold text-[#4A0404]">${e.title}</h1>
+      </div>
+      <button onclick="toggleSpeed()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[#D4AF37]/60 text-[#4A0404]">${e.speed}: ${state.rate}x</button>
+    </div>
+    <div class="rounded-xl p-3 bg-emerald-50 border border-emerald-300 text-emerald-950">
+      <div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-bold uppercase tracking-wider mr-1">✓ ${e.mp3Ready}:</span>${LANGS.map(l => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-emerald-800 border border-emerald-300">♫ ${l.native}</span>`).join('')}</div>
+      <div class="text-[11px] mt-1.5 opacity-85">${e.mp3Note}</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${HALLS.map(h => {
+        const exp = state.expandedHall === h.id || state.focusedHall === h.id;
+        const playing = state.playingHall === h.id;
+        return `<div class="group card-royal rounded-2xl overflow-hidden ${playing || state.focusedHall===h.id ? 'ring-2 ring-[#D4AF37]' : ''}">
+          <div class="relative h-52 sm:h-56 p-4 bg-gradient-to-br ${h.grad} text-[#FAF6F0] overflow-hidden flex flex-col justify-end">
+            <img src="${hallImgSrc(h.id)}" alt="${h.title[state.lang] || h.title.en}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#1D0202]/92 via-[#2E0202]/45 to-black/15 pointer-events-none"></div>
+            <div class="relative z-10 flex items-end justify-between gap-3">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#2B0202]/70 border border-[#D4AF37]/40 text-[10px] uppercase tracking-wider text-[#F3E5AB] mb-1.5 backdrop-blur-sm">${hallEra(h)} · ${h.dur} · 🎧 ${activeLang.native}</div>
+                <h2 class="font-royal text-lg font-bold text-[#F3E5AB] leading-snug drop-shadow">${h.title[state.lang] || h.title.en}</h2>
+                <div class="font-royal italic text-xs text-[#FAF6F0]/90 drop-shadow">${h.sub[state.lang] || h.sub.en}</div>
+              </div>
+              <span class="text-[#D4AF37] text-lg shrink-0 drop-shadow">♛</span>
+            </div>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-xs sm:text-sm text-[#1A1A1A]/85 leading-relaxed">${h.desc[state.lang] || h.desc.en}</p>
+            ${exp ? `<div class="rounded-xl p-3 bg-[#F1E8D8] border border-[#D4AF37]/35 font-royal italic text-xs leading-relaxed">“${h.script[state.lang] || h.script.en}”</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#D4AF37]/25">
+              <div class="flex gap-2">
+                <button onclick="playHall('${h.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold ${playing ? 'bg-[#4A0404] text-[#F3E5AB]' : 'gold-gradient text-[#2B0202]'}">
+                  ${playing ? (state.paused ? `▶ ${e.resume}` : `⏸ ${e.pause}`) : `▶ ${e.play} (${activeLang.native})`}
+                </button>
+                <button onclick="state.expandedHall=state.expandedHall==='${h.id}'?null:'${h.id}';state.focusedHall=null;render();" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#D4AF37]/50 text-[#4A0404]">
+                  ${exp ? e.hideScript : e.readScript}
+                </button>
+              </div>
+              <button onclick="navigate('map','${h.poi}')" class="text-xs font-bold text-[#0F766E] hover:underline">${e.locateMap} →</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <p class="text-[11px] text-[#1A1A1A]/55 text-center pt-1">
+      <a href="https://commons.wikimedia.org/wiki/Category:Mysore_Palace" target="_blank" rel="noreferrer" class="underline hover:text-[#4A0404]">${e.credits}</a>
+    </p>
+  </div>`;
+}
+
+const POI_GMAPS_QUERY = {
+  varaha_gate: 'Varaha Gate, Mysuru Palace, Mysuru',
+  jayamarthanda_gate: 'Jayamarthanda Gate, Mysuru Palace, Mysuru',
+  balarama_gate: 'Balarama Gate, Mysuru Palace, Mysuru',
+  karikallu_gate: 'Karikallu Thotti Gate, Mysuru Palace, Mysuru',
+  poi_gombe_thotti: 'Gombe Thotti, Mysuru Palace, Mysuru',
+  poi_kalyana_mantapa: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  poi_durbar_hall: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  poi_ambavilasa: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  poi_golden_howdah: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  poi_residential_museum: 'Mysore Palace Museum, Mysuru',
+  poi_fort_temples: 'Shwetha Varahaswamy Temple, Mysuru Palace, Mysuru',
+  ticket_counter: 'Mysore Palace Ticket Counter, Mysuru',
+  shoe_stand: 'Varaha Gate, Mysuru Palace, Mysuru',
+  cloakroom: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  restrooms: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  drinking_water: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+  wheelchair_access: 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru',
+};
+
+function poiGmapsQuery(poi) {
+  if (!poi) return 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru';
+  return POI_GMAPS_QUERY[poi.id] || 'Mysuru Palace, Agrahara, Chamrajpura, Mysuru';
+}
+
+function buildWalkUrl(originPoi, destPoi, useLiveGpsCoords) {
+  const destQ = encodeURIComponent(poiGmapsQuery(destPoi));
+  if (useLiveGpsCoords && !originPoi) {
+    return `https://www.google.com/maps/dir/?api=1&origin=${useLiveGpsCoords[0]},${useLiveGpsCoords[1]}&destination=${destQ}&travelmode=walking`;
+  }
+  if (originPoi && destPoi && originPoi.id !== destPoi.id) {
+    const oQ = poiGmapsQuery(originPoi);
+    if (oQ !== poiGmapsQuery(destPoi)) {
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(oQ)}&destination=${destQ}&travelmode=walking`;
+    }
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${destQ}&travelmode=walking`;
+}
+
+function copyTextFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => showToast('Google Maps link copied!'),
+      () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Google Maps link copied!'); } catch { showToast(text); }
+        document.body.removeChild(ta);
+      }
+    );
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Google Maps link copied!'); } catch { showToast(text); }
+    document.body.removeChild(ta);
+  }
+}
+
+function handleWalkClick(evt, url, originId, destId) {
+  if (originId && destId && originId !== destId) {
+    state.routeStart = originId;
+    state.routeEnd = destId;
+    state.focusedPoi = destId;
+    state.routePath = findRoute(originId, destId);
+    render();
+  }
+  try {
+    const w = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!w) {
+      copyTextFallback(url);
+      showToast('Popup blocked — route shown in-app & link copied!');
+    }
+  } catch {
+    copyTextFallback(url);
+    showToast('External link blocked — route shown in-app & link copied!');
+  }
+  if (evt) evt.preventDefault();
+  return false;
+}
+
+function renderMapTab() {
+  const m = tx().map;
+  const byId = Object.fromEntries(POIS.map(p => [p.id, p]));
+  const filtered = state.mapFilter === 'all' ? POIS : POIS.filter(p => p.cat === state.mapFilter);
+  const route = state.routePath;
+  const selPoi = state.focusedPoi ? byId[state.focusedPoi] : byId[state.routeEnd];
+  const layerParam = state.mapType === 'satellite' ? '&t=k' : '';
+  const startPoi = byId[state.routeStart];
+  const endPoi = byId[state.routeEnd];
+  const activeOriginPoi = route
+    ? startPoi
+    : (state.simSouthGate && selPoi.id !== 'varaha_gate' ? byId.varaha_gate : null);
+  const activeDestPoi = route ? endPoi : selPoi;
+  const useLiveGps = (!route && !state.simSouthGate && state.liveCoords) ? state.liveCoords : null;
+  const embedOriginQ = activeOriginPoi ? poiGmapsQuery(activeOriginPoi) : null;
+  const embedDestQ = poiGmapsQuery(activeDestPoi);
+  const embedUrl = (route && embedOriginQ && embedOriginQ !== embedDestQ)
+    ? `https://maps.google.com/maps?saddr=${encodeURIComponent(embedOriginQ)}&daddr=${encodeURIComponent(embedDestQ)}&dirflg=w${layerParam}&hl=${state.lang}&output=embed`
+    : `https://maps.google.com/maps?q=${encodeURIComponent(poiGmapsQuery(selPoi))}${layerParam}&z=17&ie=UTF8&iwloc=&hl=${state.lang}&output=embed`;
+  const gmapsUrl = buildWalkUrl(activeOriginPoi, activeDestPoi, useLiveGps);
+  const openPinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(poiGmapsQuery(selPoi))}`;
+  const streetUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${selPoi.lat},${selPoi.lng}`;
+  const walkOriginId = route ? state.routeStart : (state.simSouthGate ? 'varaha_gate' : state.routeStart);
+  const walkDestId = activeDestPoi.id;
+  return `
+  <div class="space-y-5 fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-widest text-[#9D7918]">${m.eyebrow}</div>
+        <h1 class="font-royal text-3xl font-bold text-[#4A0404]">${m.title}</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="state.simSouthGate=!state.simSouthGate;render();" class="px-3.5 py-2 rounded-xl text-xs font-bold border ${state.simSouthGate ? 'bg-[#4A0404] text-[#F3E5AB] border-[#D4AF37]' : 'bg-white text-[#4A0404] border-[#D4AF37]/50'}">
+          ${state.simSouthGate ? `📍 ${m.simOn}` : m.simOff}
+        </button>
+        <button onclick="useMyGps()" class="px-3 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-[#4A0404] text-xs font-bold">◎ ${m.useGps}</button>
+        <a href="${openPinUrl}" target="_blank" rel="noreferrer" class="px-3 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-[#4A0404] text-xs font-bold">${m.openGmaps} ↗</a>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5">
+        ${[['all',m.all],['gate',m.gate],['attraction',m.attraction],['facility',m.facility]].map(([id,lbl]) =>
+          `<button onclick="state.mapFilter='${id}';render();" class="px-3 py-1 rounded-full text-xs font-bold border ${state.mapFilter===id ? 'bg-[#4A0404] text-[#F3E5AB] border-[#D4AF37]' : 'bg-white text-[#4A0404] border-[#D4AF37]/40'}">${lbl}</button>`
+        ).join('')}
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs font-semibold text-[#1A1A1A]/75">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#991B1B]"></span>${m.gate}</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#B45309]"></span>${m.attraction}</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>${m.facility}</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl p-2.5 bg-[#F1E8D8] border border-[#D4AF37]/45">
+          <div class="flex items-center gap-1.5">
+            <button onclick="state.mapType='roadmap';render();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.mapType==='roadmap' ? 'bg-[#4A0404] text-[#F3E5AB]' : 'bg-white text-[#4A0404] border border-[#D4AF37]/40'}">🗺 ${m.mapView}</button>
+            <button onclick="state.mapType='satellite';render();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.mapType==='satellite' ? 'bg-[#4A0404] text-[#F3E5AB]' : 'bg-white text-[#4A0404] border-[#D4AF37]/40'}">🛰 ${m.satView}</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" onclick="return handleWalkClick(event,'${escHtml(gmapsUrl)}','${walkOriginId}','${walkDestId}')" class="px-3 py-1.5 rounded-lg gold-gradient text-[#2B0202] text-xs font-bold">➤ ${m.walkGmaps} ↗</a>
+            <button type="button" onclick="copyTextFallback('${escHtml(gmapsUrl)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#D4AF37]/45 text-[#4A0404] text-xs font-semibold" title="Copy Google Maps Link">📋</button>
+            <a href="${streetUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white border border-[#D4AF37]/45 text-[#4A0404] text-xs font-semibold">${m.streetView} ↗</a>
+          </div>
+        </div>
+        <div class="relative rounded-3xl border-2 border-[#D4AF37]/60 royal-shadow overflow-hidden bg-[#EFE6D5] h-[380px] sm:h-[440px] lg:h-[470px]">
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-gradient-to-br from-[#F1E8D8] via-[#FAF6F0] to-[#E6D9BF]">
+            <div class="w-12 h-12 rounded-2xl bg-[#4A0404] text-[#D4AF37] flex items-center justify-center text-xl mb-3 shadow-sm">🗺</div>
+            <div class="font-royal text-lg font-bold text-[#4A0404]">${route ? `${poiName(startPoi)} → ${poiName(endPoi)}` : poiName(selPoi)}</div>
+            <div class="text-xs font-mono text-[#1A1A1A]/65 mt-1">${selPoi.lat.toFixed(5)}° N, ${selPoi.lng.toFixed(5)}° E${route ? ` · ${route.meters} m · ${route.mins} ${m.min}` : ''}</div>
+            <p class="text-xs text-[#1A1A1A]/70 max-w-sm mt-2">${m.mapNote}</p>
+            <div class="flex flex-wrap justify-center gap-2 mt-4">
+              <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" onclick="return handleWalkClick(event,'${escHtml(gmapsUrl)}','${walkOriginId}','${walkDestId}')" class="px-4 py-2 rounded-xl gold-gradient text-[#2B0202] text-xs font-bold shadow-sm">➤ ${m.walkGmaps} ↗</a>
+              <a href="${openPinUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#4A0404] text-[#F3E5AB] text-xs font-bold">${m.openGmaps} ↗</a>
+              <a href="${streetUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-[#4A0404] text-xs font-bold">${m.streetView} ↗</a>
+              <button type="button" onclick="copyTextFallback('${escHtml(gmapsUrl)}')" class="px-3 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-[#4A0404] text-xs font-bold">📋 Copy</button>
+            </div>
+          </div>
+          <iframe
+            title="Live Google Maps — Amba Vilas Palace"
+            src="${embedUrl}"
+            class="relative z-10 w-full h-full border-0 block bg-transparent"
+            loading="eager"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <p class="text-[11px] text-[#1A1A1A]/60 px-1">${m.mapNote}</p>
+        <div class="card-royal rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full text-white" style="background:${selPoi.color}">${poiBadge(selPoi)}</span>
+            <h3 class="font-royal text-base font-bold text-[#4A0404] mt-1">${poiName(selPoi)}</h3>
+            <p class="text-xs text-[#1A1A1A]/75">${poiDesc(selPoi)}</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="calcRoute('${state.simSouthGate ? 'varaha_gate' : state.routeStart}','${selPoi.id}')" class="px-3.5 py-2 rounded-xl bg-[#4A0404] text-[#F3E5AB] text-xs font-bold">${m.routeHere}</button>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" onclick="return handleWalkClick(event,'${escHtml(gmapsUrl)}','${walkOriginId}','${walkDestId}')" class="px-3 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-[#4A0404] text-xs font-bold">${m.walkGmaps} ↗</a>
+            <a href="${streetUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white border border-[#D4AF37]/60 text-[#4A0404] text-xs font-bold">${m.streetView} ↗</a>
+            ${selPoi.hallId ? `<button onclick="navigate('explorer','${selPoi.hallId}')" class="px-3.5 py-2 rounded-xl gold-gradient text-[#2B0202] text-xs font-bold">🎧 ${m.audioGuide}</button>` : ''}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${filtered.map(p => {
+            const hi = selPoi.id === p.id;
+            return `<button onclick="selectPoi('${p.id}')" class="text-left rounded-xl p-2.5 border transition flex items-start gap-2 ${hi ? 'bg-[#4A0404] text-[#F3E5AB] border-[#D4AF37] shadow-sm' : 'bg-white text-[#1A1A1A] border-[#D4AF37]/35 hover:border-[#D4AF37]'}">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1 border border-[#F3E5AB]" style="background:${p.color}"></span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold leading-snug truncate ${hi?'text-[#F3E5AB]':'text-[#4A0404]'}">${poiName(p)}</span>
+                <span class="block text-[10px] truncate ${hi?'text-[#FAF6F0]/75':'text-[#1A1A1A]/55'}">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</span>
+              </span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="lg:col-span-4 card-royal rounded-2xl p-4 space-y-3 h-fit">
+        <h2 class="font-royal text-lg font-bold text-[#4A0404] pb-2 border-b border-[#D4AF37]/30">${m.wayTitle}</h2>
+        <div>
+          <label class="text-xs font-bold text-[#4A0404]">${m.startLabel}</label>
+          <select onchange="state.routeStart=this.value" class="w-full mt-1 rounded-xl px-3 py-2 text-xs bg-[#FAF6F0] border border-[#D4AF37]/50">
+            ${POIS.map(p => `<option value="${p.id}" ${state.routeStart===p.id?'selected':''}>${poiName(p)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-[#4A0404]">${m.destLabel}</label>
+          <select onchange="state.routeEnd=this.value" class="w-full mt-1 rounded-xl px-3 py-2 text-xs bg-[#FAF6F0] border border-[#D4AF37]/50">
+            ${POIS.map(p => `<option value="${p.id}" ${state.routeEnd===p.id?'selected':''}>${poiName(p)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="calcRoute(state.routeStart,state.routeEnd)" class="flex-1 gold-gradient text-[#2B0202] font-bold text-xs py-2.5 rounded-xl">${m.showRoute}</button>
+          ${route ? `<button onclick="state.routePath=null;render();" class="px-3 py-2 rounded-xl border border-[#D4AF37]/50 text-xs font-bold text-[#4A0404]">${m.clear}</button>` : ''}
+        </div>
+        ${route ? `<div class="pt-3 border-t border-[#D4AF37]/30 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl p-2.5 bg-[#4A0404] text-[#F3E5AB]"><div class="text-[11px] text-[#D4AF37]">${m.distance}</div><div class="font-royal text-lg font-bold">${route.meters} m</div></div>
+            <div class="rounded-xl p-2.5 bg-[#F1E8D8] border border-[#D4AF37]/40 text-[#4A0404]"><div class="text-[11px] text-[#9D7918]">${m.estWalk}</div><div class="font-royal text-lg font-bold">${route.mins} ${m.min}</div></div>
+          </div>
+          <ol class="space-y-1.5 text-xs text-[#1A1A1A]/85">
+            ${route.path.map((id,i) => `<li class="flex items-start gap-2"><span class="w-4 h-4 rounded-full bg-[#D4AF37]/30 text-[#4A0404] font-bold flex items-center justify-center shrink-0">${i+1}</span><span>${i===route.path.length-1?m.arriveAt+' ':m.walkTo+' '}<strong>${poiName(byId[id])}</strong></span></li>`).join('')}
+          </ol>
+        </div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderEventsTab() {
+  const ist = getIST(), ev = tx().ev;
+  const dailyRem = ist.open ? (17.5*3600-ist.totalSec) : (ist.totalSec<10*3600 ? 10*3600-ist.totalSec : 86400-ist.totalSec+10*3600);
+  const illumLive = ist.dow===0 && ist.totalSec>=19*3600 && ist.totalSec<20*3600;
+  const daysToSun = ist.dow===0 && ist.totalSec<19*3600 ? 0 : (ist.dow===0 ? 7 : 7-ist.dow);
+  const illumRem = illumLive ? (20*3600-ist.totalSec) : (daysToSun*86400-ist.totalSec+19*3600);
+  const slDay = ist.dow>=1 && ist.dow<=6;
+  const slLive = slDay && ist.totalSec>=19*3600 && ist.totalSec<19.75*3600;
+  const slDaysAdd = slDay && ist.totalSec<19*3600 ? 0 : (ist.dow===6 ? 2 : 1);
+  const slRem = slLive ? (19.75*3600-ist.totalSec) : (slDaysAdd*86400-ist.totalSec+19*3600);
+  const cards = [
+    { grad:'from-[#6D2808] to-[#2B0303]', badge: ist.open?ev.liveNow:ev.opens10, title:ev.cards.daily.title, sched:ev.cards.daily.sched, lbl: ist.open?ev.closesIn:ev.opensIn, id:'cd-daily', rem:dailyRem, gate:'varaha_gate', desc:ev.cards.daily.desc },
+    { grad:'from-[#9A6F0C] to-[#3B2603]', badge: illumLive?ev.liveNow:ev.sunHol, title:ev.cards.illum.title, sched:ev.cards.illum.sched, lbl: illumLive?ev.endsIn:ev.nextIn, id:'cd-illum', rem:illumRem, gate:'jayamarthanda_gate', desc:ev.cards.illum.desc },
+    { grad:'from-[#1F2558] to-[#1A092E]', badge: slLive?ev.liveNow:ev.monSat, title:ev.cards.sl.title, sched:ev.cards.sl.sched, lbl: slLive?ev.endsIn:ev.startsIn, id:'cd-sl', rem:slRem, gate:'jayamarthanda_gate', desc:ev.cards.sl.desc },
+  ];
+  return `
+  <div class="space-y-6 fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div><div class="text-xs font-bold uppercase tracking-widest text-[#9D7918]">${ev.eyebrow}</div><h1 class="font-royal text-3xl font-bold text-[#4A0404]">${ev.title}</h1></div>
+      <div class="card-royal rounded-2xl px-4 py-2.5"><div class="text-[11px] uppercase text-[#1A1A1A]/60 font-semibold">${ev.clockLbl}</div><div class="font-mono text-xl font-bold text-[#4A0404] live-clock">${ist.clock}</div></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      ${cards.map(c => `<div class="card-royal rounded-2xl overflow-hidden flex flex-col">
+        <div class="p-4 bg-gradient-to-br ${c.grad} text-[#FAF6F0]">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 border border-[#D4AF37]/50 text-[#F3E5AB]">${c.badge}</span>
+          <h2 class="font-royal text-xl font-bold text-[#F3E5AB] mt-2">${c.title}</h2>
+          <div class="text-xs text-[#D4AF37]">${c.sched}</div>
+        </div>
+        <div class="p-4 space-y-3 flex-1 flex flex-col">
+          <div class="rounded-xl p-3 bg-[#F1E8D8] border border-[#D4AF37]/40"><div class="text-[11px] uppercase text-[#1A1A1A]/60 font-semibold">${c.lbl}</div><div id="${c.id}" class="font-mono text-xl font-bold text-[#4A0404]">${fmtDur(c.rem)}</div></div>
+          <p class="text-xs text-[#1A1A1A]/80 flex-1">${c.desc}</p>
+          <button onclick="navigate('map','${c.gate}')" class="text-left text-xs font-bold text-[#4A0404] hover:text-[#9D7918]">${ev.viewGate} →</button>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderPricingTab() {
+  const pr = tx().pr;
+  let total = 0, visitors = 0;
+  TICKETS.forEach(tk => { const q = state.counts[tk.id]||0; total += q*tk.price; if (!tk.addon) visitors += q; });
+  return `
+  <div class="space-y-6 fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div><div class="text-xs font-bold uppercase tracking-widest text-[#9D7918]">${pr.eyebrow}</div><h1 class="font-royal text-3xl font-bold text-[#4A0404]">${pr.title}</h1></div>
+      <button onclick="navigate('map','ticket_counter')" class="px-4 py-2 rounded-xl bg-[#4A0404] text-[#F3E5AB] text-xs font-bold">${pr.locateBtn} →</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 card-royal rounded-2xl p-4 space-y-2.5">
+        ${TICKETS.map(tk => {
+          const q = state.counts[tk.id]||0;
+          return `<div class="rounded-xl p-3 flex items-center justify-between gap-2 border ${q>0?'bg-[#F1E8D8] border-[#D4AF37]/65':'bg-white border-[#D4AF37]/25'}">
+            <div><div class="text-sm font-bold text-[#4A0404]">${tkName(tk)} ${tk.addon?`<span class="text-[11px] text-[#9D7918]">(${pr.addon})</span>`:''}</div><div class="text-xs text-[#1A1A1A]/65">${tkNote(tk)}</div></div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-royal font-bold text-sm">₹${tk.price.toLocaleString('en-IN')}</span>
+              <div class="flex items-center gap-1 bg-white rounded-lg border border-[#D4AF37]/45 p-0.5">
+                <button onclick="adjTicket('${tk.id}',-1)" class="w-7 h-7 rounded font-bold text-[#4A0404] hover:bg-[#4A0404]/10">−</button>
+                <span class="w-5 text-center text-xs font-bold">${q}</span>
+                <button onclick="adjTicket('${tk.id}',1)" class="w-7 h-7 rounded font-bold bg-[#4A0404] text-[#F3E5AB]">+</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="lg:col-span-5 space-y-4">
+        <div class="royal-gradient text-[#FAF6F0] rounded-3xl border border-[#D4AF37]/55 royal-shadow p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#D4AF37]/30 pb-3">
+            <h2 class="font-royal text-xl font-bold text-[#F3E5AB]">${pr.estSpend}</h2>
+            <button onclick="Object.keys(state.counts).forEach(k=>state.counts[k]=0);render();" class="text-xs text-[#D4AF37] underline font-semibold">${pr.reset}</button>
+          </div>
+          <div class="space-y-1.5 text-sm">
+            ${TICKETS.filter(tk=>state.counts[tk.id]>0).map(tk=>`<div class="flex justify-between"><span>${tkName(tk)} × ${state.counts[tk.id]}</span><span class="font-mono text-[#F3E5AB]">₹${(tk.price*state.counts[tk.id]).toLocaleString('en-IN')}</span></div>`).join('') || `<div class="text-xs italic text-[#FAF6F0]/65">${pr.emptyHint}</div>`}
+          </div>
+          <div class="rounded-2xl bg-[#2B0202]/80 border border-[#D4AF37]/55 p-4 flex items-center justify-between">
+            <span class="text-xs uppercase tracking-wider text-[#D4AF37]">${pr.total} (${visitors} ${pr.visitors})</span>
+            <span class="font-royal text-3xl font-bold text-[#F3E5AB]">₹${total.toLocaleString('en-IN')}</span>
+          </div>
+          <div class="flex gap-2">
+            <input value="${escHtml(state.tripLabel)}" oninput="state.tripLabel=this.value" class="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs text-[#1A1A1A] bg-white" placeholder="${pr.tripPh}" />
+            <button onclick="saveTrip()" class="px-3.5 py-2 rounded-xl gold-gradient text-[#2B0202] text-xs font-bold">${pr.saveTrip}</button>
+          </div>
+        </div>
+        ${state.savedTrips.length ? `<div class="card-royal rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase text-[#4A0404]">${pr.savedTrips} (${state.savedTrips.length})</div>
+          ${state.savedTrips.map(tr => `<div class="rounded-xl p-2.5 bg-[#F1E8D8] border border-[#D4AF37]/35 flex items-center justify-between text-xs"><div><strong>${escHtml(tr.label)}</strong><div class="text-[11px] text-[#1A1A1A]/65">${tr.visitors} ${pr.visitors} · ₹${tr.total.toLocaleString('en-IN')}</div></div><button onclick="deleteTrip(${tr.id})" class="text-rose-700 font-bold px-2">✕</button></div>`).join('')}
+        </div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderRulesTab() {
+  const ru = tx().ru;
+  const showDos = state.rulesFilter !== 'dont', showDonts = state.rulesFilter !== 'do';
+  const card = r => {
+    const chk = state.checkedRules.has(r.id), isDo = r.type === 'do';
+    return `<button onclick="toggleRule('${r.id}')" class="w-full text-left card-royal rounded-2xl p-3.5 flex items-start gap-3 ${chk ? (isDo?'bg-emerald-50 border-emerald-400':'bg-rose-50 border-rose-300') : ''}">
+      <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold ${isDo?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-800'}">${isDo?'✓':'✕'}</span>
+      <div class="flex-1"><div class="text-sm font-bold text-[#4A0404]">${ruTitle(r)}</div><div class="text-xs text-[#1A1A1A]/75 mt-0.5">${ruDesc(r)}</div></div>
+      <span class="w-5 h-5 rounded-full border ${chk?'bg-[#4A0404] border-[#4A0404] text-[#D4AF37]':'border-[#D4AF37]'} flex items-center justify-center text-xs shrink-0">${chk?'✓':''}</span>
+    </button>`;
+  };
+  return `
+  <div class="space-y-5 fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div><div class="text-xs font-bold uppercase tracking-widest text-[#9D7918]">${ru.eyebrow}</div><h1 class="font-royal text-3xl font-bold text-[#4A0404]">${ru.title}</h1></div>
+      <button onclick="navigate('map','shoe_stand')" class="px-4 py-2 rounded-xl bg-[#4A0404] text-[#F3E5AB] text-xs font-bold">${ru.shoeBtn} →</button>
+    </div>
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <div class="inline-flex rounded-xl p-1 bg-[#F1E8D8] border border-[#D4AF37]/40">
+        ${[['all',ru.all],['do',ru.dos],['dont',ru.donts]].map(([id,l])=>`<button onclick="state.rulesFilter='${id}';render();" class="px-3 py-1 rounded-lg text-xs font-bold ${state.rulesFilter===id?'bg-[#4A0404] text-[#F3E5AB]':'text-[#4A0404]'}">${l}</button>`).join('')}
+      </div>
+      <span class="text-xs text-[#1A1A1A]/70">${ru.checklist}: <strong>${state.checkedRules.size}/${RULES.length}</strong> ${ru.reviewed}</span>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      ${showDos ? `<div class="space-y-2.5"><h2 class="font-royal text-lg font-bold text-emerald-900 border-b border-emerald-300 pb-1">${ru.dosTitle}</h2>${RULES.filter(r=>r.type==='do').map(card).join('')}</div>` : ''}
+      ${showDonts ? `<div class="space-y-2.5"><h2 class="font-royal text-lg font-bold text-rose-900 border-b border-rose-300 pb-1">${ru.dontsTitle}</h2>${RULES.filter(r=>r.type==='dont').map(card).join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderApp() {
+  const c = COPY[state.lang];
+  const tabs = ['home','explorer','map','events','pricing','rules'];
+  const icons = { home:'⌂', explorer:'♛', map:'◎', events:'✦', pricing:'₹', rules:'▤' };
+  const firstName = (state.session?.name || 'Guest').split(' ')[0];
+  const playingHallObj = state.playingHall ? HALLS.find(h => h.id === state.playingHall) : null;
+
+  let body = '';
+  if (state.tab === 'home') body = renderHomeTab();
+  else if (state.tab === 'explorer') body = renderExplorerTab();
+  else if (state.tab === 'map') body = renderMapTab();
+  else if (state.tab === 'events') body = renderEventsTab();
+  else if (state.tab === 'pricing') body = renderPricingTab();
+  else if (state.tab === 'rules') body = renderRulesTab();
+
+  return `
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 royal-gradient text-[#FAF6F0] border-b border-[#D4AF37]/45 royal-shadow">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <button onclick="navigate('home')" class="flex items-center gap-2 text-left min-w-0 shrink-0">
+          <div class="w-9 h-9 shrink-0">${LOGO_SVG}</div>
+          <div class="leading-tight min-w-0">
+            <div class="font-royal text-xs sm:text-base font-bold text-[#F3E5AB] truncate max-w-[115px] sm:max-w-none">${c.app}</div>
+            <div class="text-[11px] text-[#D4AF37] hidden sm:block truncate">${c.sub}</div>
+          </div>
+        </button>
+
+        <nav class="hidden lg:flex items-center gap-1">
+          ${tabs.map(id => `<button onclick="navigate('${id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.tab===id ? 'gold-gradient text-[#2B0202]' : 'text-[#F3E5AB]/90 hover:bg-white/10'}">${c.nav[id]}</button>`).join('')}
+        </nav>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="state.syncModalOpen=true;renderOverlays();" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border border-[#D4AF37]/45 bg-white/10 hover:bg-[#D4AF37]/25 text-[#F3E5AB]" title="Live Official Sync & SQL">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="hidden md:inline">${tx().sqlSync}</span>
+          </button>
+          <select id="lang-select" aria-label="Language" onchange="changeLang(this.value)" class="rounded-xl px-2 py-1.5 text-xs font-bold bg-white/10 text-[#F3E5AB] border border-[#D4AF37]/50 cursor-pointer">
+            ${LANGS.map(l => `<option value="${l.code}" ${state.lang===l.code?'selected':''} class="text-[#1A1A1A]">${l.native}</option>`).join('')}
+          </select>
+          <button onclick="signOut()" title="${c.signOut} (${state.session?.name || ''})" class="inline-flex items-center gap-1 rounded-full pl-1 pr-2 py-1 bg-white/10 hover:bg-white/20 border border-[#D4AF37]/45 text-xs font-bold text-[#F3E5AB]">
+            <span class="w-6 h-6 rounded-full gold-gradient text-[#2B0202] flex items-center justify-center text-[11px]">${firstName.slice(0,1).toUpperCase()}</span>
+            <span class="hidden xl:inline">${firstName}</span>
+            <span class="text-[#D4AF37]">↩</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-12">${body}</main>
+
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 royal-gradient border-t border-[#D4AF37]/50 px-1 py-1.5">
+      <div class="grid grid-cols-6 gap-0.5">${tabs.map(id =>
+        `<button onclick="navigate('${id}')" class="flex flex-col items-center py-1.5 rounded-xl text-[10px] ${state.tab===id?'gold-gradient text-[#2B0202] font-bold':'text-[#F3E5AB]/85'}">
+          <span class="text-sm leading-none">${icons[id]}</span><span class="mt-0.5 truncate max-w-full">${c.nav[id]}</span>
+        </button>`
+      ).join('')}</div>
+    </nav>
+
+  </div>`;
+}
+
+function renderOverlays() {
+  const host = document.getElementById('overlay-root');
+  if (!host) return;
+  if (state.screen !== 'app') { host.innerHTML = ''; return; }
+  const c = COPY[state.lang];
+  const playingHallObj = state.playingHall ? HALLS.find(h => h.id === state.playingHall) : null;
+  host.innerHTML = `
+    ${playingHallObj ? `<div class="fixed bottom-[68px] lg:bottom-5 left-3 right-3 lg:left-auto lg:right-28 lg:w-[370px] z-30 rounded-2xl bg-[#2B0202]/95 text-[#FAF6F0] border border-[#D4AF37]/65 royal-shadow p-3 flex items-center gap-3">
+      <div class="flex items-end gap-[2px] h-5 px-1.5">${[0,1,2,3].map(i=>`<span class="w-[3px] ${state.paused?'h-1.5':'h-5 wave-bar'} rounded-full bg-[#D4AF37]" style="animation-delay:${i*0.14}s"></span>`).join('')}</div>
+      <div class="min-w-0 flex-1"><div class="text-[10px] uppercase text-[#D4AF37] font-bold">${state.paused?tx().exp.paused:tx().exp.narrating+' · '+state.rate+'x'} · ${LANGS.find(l=>l.code===state.lang).native}</div><div class="font-royal text-xs font-bold text-[#F3E5AB] truncate">${playingHallObj.title[state.lang] || playingHallObj.title.en}</div></div>
+      <button onclick="toggleSpeed()" class="px-2 py-1 rounded text-xs font-bold bg-white/10 text-[#F3E5AB]">${state.rate}x</button>
+      <button onclick="togglePause()" class="px-2.5 py-1 rounded text-xs font-bold gold-gradient text-[#2B0202]">${state.paused?tx().exp.resume:tx().exp.pause}</button>
+      <button onclick="stopAudio()" class="px-2 py-1 text-xs text-[#F3E5AB]/80">✕</button>
+    </div>` : ''}
+
+    ${!state.chatOpen ? `<button onclick="state.chatOpen=true;renderOverlays();setTimeout(()=>{const i=document.getElementById('chat-inp');if(i)i.focus();},40);" class="fixed bottom-[72px] lg:bottom-6 right-4 lg:right-6 z-50 flex items-center gap-2 rounded-full gold-gradient text-[#2B0202] px-4 py-3 border-2 border-[#4A0404]/25 royal-shadow pulse-gold hover:scale-105 transition">
+      <span class="w-6 h-6 rounded-full bg-[#4A0404] text-[#D4AF37] flex items-center justify-center text-xs font-bold">✦</span>
+      <span class="font-royal font-bold text-xs">${tx().askAi}</span>
+    </button>` : `
+    <div class="fixed bottom-[70px] lg:bottom-6 right-2 sm:right-5 z-50 w-[calc(100vw-16px)] sm:w-[390px] max-h-[min(520px,calc(100vh-110px))] rounded-3xl bg-[#FAF6F0] border-2 border-[#D4AF37]/70 shadow-2xl flex flex-col overflow-hidden fade-up">
+      <div class="royal-gradient text-[#FAF6F0] px-4 py-3 border-b border-[#D4AF37]/45 flex items-center justify-between shrink-0">
+        <div><div class="font-royal text-sm font-bold text-[#F3E5AB]">${tx().ai.title}</div><div class="text-[11px] text-[#D4AF37]">${tx().ai.sub}</div></div>
+        <button onclick="state.chatOpen=false;renderOverlays();" class="px-2 py-1 rounded-lg hover:bg-white/10 text-[#F3E5AB]">✕</button>
+      </div>
+      <div id="chat-scroll" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-[180px] bg-gradient-to-b from-[#FAF6F0] to-[#F1E8D8]/60">
+        ${state.messages.map(m => `<div class="flex flex-col ${m.role==='user'?'items-end':'items-start'}">
+          <div class="max-w-[88%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${m.role==='user'?'bg-[#4A0404] text-[#FAF6F0] rounded-br-sm':'bg-white border border-[#D4AF37]/45 text-[#1A1A1A] rounded-bl-sm'}">
+            <div>${m.text}</div>
+            ${m.nav ? `<button onclick="navigate('${m.nav.tab}','${m.nav.targetId||''}')" class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold text-[11px]">✓ ${tx().ai.opened} ${m.nav.label}</button>` : ''}
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="px-3 py-2 border-t border-[#D4AF37]/25 bg-[#FAF6F0] flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        ${c.chips.map(ch => `<button onclick="sendAi('${ch.replace(/'/g,"\\'")}')" class="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold bg-[#F1E8D8] border border-[#D4AF37]/50 text-[#4A0404] hover:bg-[#D4AF37]/25">${ch}</button>`).join('')}
+      </div>
+      ${state.listening ? `<div class="px-3 py-1.5 bg-[#4A0404] text-[#F3E5AB] text-xs flex justify-between items-center"><span class="font-semibold">${tx().ai.listening}</span><button onclick="toggleMic()" class="underline text-[#D4AF37] font-bold">${tx().ai.stop}</button></div>` : ''}
+      <form onsubmit="submitChat(event)" class="p-2.5 bg-white border-t border-[#D4AF37]/35 flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleMic()" class="w-9 h-9 rounded-xl ${state.listening?'bg-[#D4AF37] text-[#2B0202]':'bg-[#F1E8D8] text-[#4A0404]'} border border-[#D4AF37]/55 flex items-center justify-center shrink-0">🎙</button>
+        <input id="chat-inp" type="text" value="${escHtml(state.chatInput)}" oninput="state.chatInput=this.value" placeholder="${tx().ai.placeholder}" class="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs bg-[#FAF6F0] border border-[#D4AF37]/45 focus:outline-none" />
+        <button type="submit" class="w-9 h-9 rounded-xl bg-[#4A0404] text-[#D4AF37] font-bold flex items-center justify-center shrink-0">➤</button>
+      </form>
+    </div>`}
+
+    ${state.syncModalOpen ? `<div class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="state.syncModalOpen=false;renderOverlays();">
+      <div class="w-full max-w-lg rounded-3xl bg-[#FAF6F0] border-2 border-[#D4AF37]/70 shadow-2xl overflow-hidden fade-up" onclick="event.stopPropagation()">
+        <div class="royal-gradient text-[#FAF6F0] px-5 py-3.5 border-b border-[#D4AF37]/45 flex items-center justify-between">
+          <div><div class="font-royal text-base font-bold text-[#F3E5AB]">${tx().sync.title}</div><div class="text-[11px] text-[#D4AF37]">${tx().sync.sub}</div></div>
+          <button onclick="state.syncModalOpen=false;renderOverlays();" class="text-[#F3E5AB] text-lg px-2">✕</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <a href="https://mysorepalace.karnataka.gov.in/" target="_blank" rel="noreferrer" class="card-royal rounded-xl p-2.5 font-bold text-[#4A0404] hover:underline">mysorepalace.karnataka.gov.in ↗</a>
+            <a href="https://mysorepalace.gov.in/" target="_blank" rel="noreferrer" class="card-royal rounded-xl p-2.5 font-bold text-[#4A0404] hover:underline">mysorepalace.gov.in ↗</a>
+          </div>
+          <div class="card-royal rounded-xl p-3 grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="bg-[#F1E8D8] px-2 py-1 rounded">ticket_tariffs: <strong>6</strong></div>
+            <div class="bg-[#F1E8D8] px-2 py-1 rounded">events_schedule: <strong>3</strong></div>
+            <div class="bg-[#F1E8D8] px-2 py-1 rounded">live_announcements: <strong>1</strong></div>
+            <div class="bg-[#F1E8D8] px-2 py-1 rounded">saved_trips: <strong>${state.savedTrips.length}</strong></div>
+          </div>
+          <div class="rounded-xl p-3 bg-[#F1E8D8] border border-[#D4AF37]/45 flex items-center justify-between gap-2">
+            <span class="text-[11px]">${state.syncMsg || tx().sync.defaultMsg}</span>
+            <button onclick="runSyncCheck()" class="px-3 py-1.5 rounded-lg gold-gradient text-[#2B0202] font-bold shrink-0">${tx().sync.btn}</button>
+          </div>
+        </div>
+      </div>
+    </div>` : ''}
+  `;
+}
+
+function render() {
+  document.getElementById('root').innerHTML = state.screen === 'login' ? renderLogin() : renderApp();
+  renderOverlays();
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+    if (state.screen === 'app' && state.tab === 'explorer') render();
+  });
+}
+render();
+setInterval(() => {
+  const ist = getIST();
+  document.querySelectorAll('.live-clock').forEach(el => el.textContent = ist.clock + (el.closest('section') ? ' IST' : ''));
+  if (state.screen === 'app' && state.tab === 'events') {
+    const cd1 = document.getElementById('cd-daily'), cd2 = document.getElementById('cd-illum'), cd3 = document.getElementById('cd-sl');
+    if (cd1) cd1.textContent = fmtDur(ist.open ? (17.5*3600-ist.totalSec) : (ist.totalSec<10*3600 ? 10*3600-ist.totalSec : 86400-ist.totalSec+10*3600));
+    if (cd2) { const live = ist.dow===0 && ist.totalSec>=19*3600 && ist.totalSec<20*3600; const d = ist.dow===0 && ist.totalSec<19*3600 ? 0 : (ist.dow===0 ? 7 : 7-ist.dow); cd2.textContent = fmtDur(live ? (20*3600-ist.totalSec) : (d*86400-ist.totalSec+19*3600)); }
+    if (cd3) { const sl = ist.dow>=1 && ist.dow<=6; const live = sl && ist.totalSec>=19*3600 && ist.totalSec<19.75*3600; const d = sl && ist.totalSec<19*3600 ? 0 : (ist.dow===6 ? 2 : 1); cd3.textContent = fmtDur(live ? (19.75*3600-ist.totalSec) : (d*86400-ist.totalSec+19*3600)); }
+  }
+}, 1000);
+</script>
+</body>
+</html>
